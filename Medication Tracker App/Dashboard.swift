@@ -9,12 +9,18 @@ import SwiftUI
 
 struct Dashboard: View {
     var body: some View {
-        Text("Dashboard")
-            .font(.largeTitle)
-            .fontWeight(.bold)
-        
-        Text("Welcome back!")
-            .foregroundColor(.secondary)
+        NavigationStack {
+            VStack(alignment: .leading, spacing:24) {
+                Text("Dashboard")
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                
+                Text("Due Medications")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .foregroundColor(.secondary)
+            }
+        }
     }
 }
 
