@@ -20,6 +20,7 @@ struct Dashboard: View {
                     .fontWeight(.bold)
                     .foregroundColor(.secondary)
             }
+            .navigationTitle("Dashboard")
         }
     }
 }

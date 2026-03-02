@@ -18,6 +18,9 @@ struct ContentView: View {
                 NavigationLink("Go to Dashboard") {
                     Dashboard()
                 }
+                NavigationLink("Go to Main View") {
+                    MainView()
+                }
                 .buttonStyle(.borderedProminent)
             }
             .navigationTitle("Hello Tiger!")
