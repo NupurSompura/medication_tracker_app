@@ -8,15 +8,20 @@
 import SwiftUI
 
 struct MedListView: View {
+    let medications = loadMedications()
+    
+    init() {
+        print("Loaded medications:", medications) // debug: to print meds in console
+    }
+    
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 20) {
-                Text("This will be the Medication List Screen")
-                    .font(Font.largeTitle)
-                    .bold()
-                    .multilineTextAlignment(.center)
+        NavigationView {
+            List(medications) { med in
+                NavigationLink(destination: MedDetailView(medication: med)) {
+                    Text(med.name)
+                }
             }
-            .navigationTitle("Medication List")
+            .navigationBarTitle("Medications")
         }
     }
 }
