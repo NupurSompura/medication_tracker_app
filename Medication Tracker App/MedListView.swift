@@ -15,7 +15,7 @@ struct MedListView: View {
     }
     
     var body: some View {
-        NavigationView {
+        NavigationView{
             List(medications) { med in
                 NavigationLink(destination: MedDetailView(medication: med)) {
                     Text(med.name)

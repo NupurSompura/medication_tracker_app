@@ -22,14 +22,6 @@ struct MedDetailView: View {
             Text(medication.description)
                 .multilineTextAlignment(.center)
                 .padding()
-            
-            Button("Take Now") {
-                print("Taking \(medication.name) now!")
-            }
-            
-            Button("Take Later") {
-                print("Will take \(medication.name) later")
-            }
         }
         .padding()
     }
