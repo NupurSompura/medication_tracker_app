@@ -10,6 +10,7 @@ import CoreData
 
 @main
 struct Medication_Tracker_AppApp: App {
+    @AppStorage("themes") private var themes = "system"
     let persistenceController = PersistenceController.shared
     
     init() {
@@ -25,8 +26,13 @@ struct Medication_Tracker_AppApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MainView()
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                .preferredColorScheme(
+                    themes == "light" ? .light :
+                    themes == "dark" ? .dark :
+                    nil
+                )
             AddMedView()
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
         }
