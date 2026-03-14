@@ -17,30 +17,28 @@ struct AddMedView: View {
         intervalHours: 4,
         description: "Pain reliever"
     )
-
+    
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 20) {
-                Text(medication.name)
-                    .font(.largeTitle)
-                    .bold()
-
-                Text("Dosage: \(medication.dosage)")
-
-                Text(medication.description)
-                    .multilineTextAlignment(.center)
-                    .padding()
-                
-                Button("Take Now") {
-                    scheduleNotification(for: medication)
-                }
-                .buttonStyle(.borderedProminent)
+        VStack(spacing: 20) {
+            Text(medication.name)
+                .font(.largeTitle)
+                .bold()
+            
+            Text("Dosage: \(medication.dosage)")
+            
+            Text(medication.description)
+                .multilineTextAlignment(.center)
+                .padding()
+            
+            Button("Take Now") {
+                scheduleNotification(for: medication)
             }
-            .padding()
-            .navigationTitle("Add Medication")
-            .onAppear {
-                requestNotificationPermission()
-            }
+            .buttonStyle(.borderedProminent)
+        }
+        .padding()
+        .navigationTitle("Add Medication")
+        .onAppear {
+            requestNotificationPermission()
         }
     }
     
@@ -51,37 +49,28 @@ struct AddMedView: View {
             if granted {
                 print("Notifications allowed")
             }
-            else {
-                print("Notifications denied")
-            }
-            if let error = error {
+            else if let error = error {
                 print("Notification error:", error)
             }
         }
     }
     // schedule notification
     func scheduleNotification (for med: Medication) {
-       let content = UNMutableNotificationContent()
-        content.title = "Time to take \(med.name)"
-        content.body = "Take your \(med.dosage) now"
-        content.sound = .default
+        let content = UNMutableNotificationContent()
+        content.title = "Testing"
+        content.body = "This is a notification"
+        content.sound = UNNotificationSound.default
         
         // testing for 5 secs
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
         
-        let request = UNNotificationRequest (
-            identifier: med.name,
-            content: content,
-            trigger: trigger
-        )
-        
-
+        // ... inside the scheduleLocalNotification function
+        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
         UNUserNotificationCenter.current().add(request) { error in
             if let error = error {
-                print("Error adding notification:", error)
-            }
-            else {
-                print( "Notification added successfully for \(med.name) in 5 seconds")
+                print("Error scheduling notification: \(error.localizedDescription)")
+            } else {
+                print("Notification scheduled successfully!")
             }
         }
     }
