@@ -8,13 +8,48 @@
 import SwiftUI
 
 struct UserProfileView: View {
+    @AppStorage("name") private var name = ""
+    @AppStorage("email") private var email = ""
+    @AppStorage("age") private var age = 25
+    @AppStorage("gender") private var gender = "Male"
+    
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
-                Text("This will be the User Profile Screen")
-                    .font(Font.largeTitle)
-                    .bold()
-                    .multilineTextAlignment(.center)
+            Form {
+                Section(header: Text("Personal Information")) {
+                    HStack {
+                        Text("Name")
+                        Spacer()
+                        Text(name)
+                            .foregroundColor(.secondary)
+                    }
+                    HStack {
+                        Text("Email")
+                        Spacer()
+                        Text(email)
+                            .foregroundColor(.secondary)
+                    }
+                    HStack {
+                        Text("Age")
+                        Spacer()
+                        Text("\(age)")
+                            .foregroundColor(.secondary)
+                    }
+                    HStack {
+                        Text("Gender")
+                        Spacer()
+                        Text(gender)
+                            .foregroundColor(.secondary)
+                    }
+                    
+                }
+                Section(header: Text("Disclaimer")) {
+                    Text("This app is for personal organization only and does not replace professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider with any questions about your medications.")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
             }
             .navigationTitle("User Profile")
         }
