@@ -8,17 +8,37 @@
 import SwiftUI
 
 struct MedListView: View {
+    @State private var searchText = ""
+    
     let medications = loadMedications()
     
     init() {
         print("Loaded medications:", medications) // debug: to print meds in console
     }
     
+    var filteredMeds: [Medication] {
+        if searchText.isEmpty {
+            return medications
+        } else {
+            return medications.filter { med in
+                med.name.localizedCaseInsensitiveContains(searchText)
+            }
+        }
+    }
+    
     var body: some View {
         NavigationView{
-            List(medications) { med in
-                NavigationLink(destination: MedDetailView(medication: med)) {
-                    Text(med.name)
+            VStack {
+                TextField("Search medications", text: $searchText)
+                    .padding(10)
+                    .background(Color(.systemGray6))
+                    .cornerRadius(10)
+                    .padding(.horizontal)
+                    .padding(.top)
+                List(filteredMeds) { med in
+                    NavigationLink(destination: MedDetailView(medication: med)) {
+                        Text(med.name)
+                    }
                 }
             }
             .navigationBarTitle("Medications")
