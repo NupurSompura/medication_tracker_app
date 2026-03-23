@@ -11,7 +11,6 @@ import UserNotifications
 struct AddMedView: View {
     // testing only
     let medication = Medication(
-        id: 1,
         name: "Acetaminophen",
         dosage: "500 mg",
         intervalHours: 4,

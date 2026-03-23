@@ -1,84 +1,72 @@
 {
   "medications": [
     {
-      "id": 1,
       "name": "Acetaminophen",
       "dosage": "500–1000 mg",
       "intervalHours": 4,
       "description": "Used for pain and fever relief. Do not exceed 3000 mg per day."
     },
     {
-      "id": 2,
       "name": "Ibuprofen",
       "dosage": "200–400 mg",
       "intervalHours": 6,
       "description": "Used for pain, inflammation, and fever."
     },
     {
-      "id": 3,
       "name": "Naproxen",
       "dosage": "220 mg",
       "intervalHours": 8,
       "description": "Long-lasting pain reliever for inflammation and joint pain."
     },
     {
-      "id": 4,
       "name": "Aspirin",
       "dosage": "325–650 mg",
       "intervalHours": 4,
       "description": "Pain reliever and fever reducer."
     },
     {
-      "id": 5,
       "name": "Loratadine",
       "dosage": "10 mg",
       "intervalHours": 24,
       "description": "Antihistamine used to treat allergy symptoms."
     },
     {
-      "id": 6,
       "name": "Cetirizine",
       "dosage": "10 mg",
       "intervalHours": 24,
       "description": "Allergy medication that relieves sneezing, runny nose, and itching."
     },
     {
-      "id": 7,
       "name": "Diphenhydramine",
       "dosage": "25–50 mg",
       "intervalHours": 6,
       "description": "Used for allergies and sometimes as a sleep aid."
     },
     {
-      "id": 8,
       "name": "Omeprazole",
       "dosage": "20 mg",
       "intervalHours": 24,
       "description": "Reduces stomach acid and treats frequent heartburn."
     },
     {
-      "id": 9,
       "name": "Famotidine",
       "dosage": "10–20 mg",
       "intervalHours": 12,
       "description": "Reduces stomach acid and helps relieve heartburn."
     },
     {
-      "id": 10,
       "name": "Loperamide",
       "dosage": "4 mg initial, then 2 mg",
       "intervalHours": 4,
       "description": "Used to treat diarrhea."
     },
     {
-      "id": 11,
       "name": "NyQuil Cold & Flu Liquid",
       "dosage": "30 mL",
       "intervalHours": 6,
       "description": "Multi-symptom nighttime cold and flu relief including fever, cough, and sore throat."
     },
     {
-      "id": 12,
       "name": "Mucinex Fast-Max Cold & Flu",
       "dosage": "20 mL",
       "intervalHours": 4,
