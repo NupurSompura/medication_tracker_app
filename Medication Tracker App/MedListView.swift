@@ -22,6 +22,14 @@ struct MedListView: View {
                 }
             }
             .navigationBarTitle("Medications")
+            .navigationTitle("Medications")
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarTrailing) {
+                                NavigationLink(destination: CreateMedView()) {
+                                    Image(systemName: "plus")
+                                }
+                            }
+                        }
         }
     }
 }
