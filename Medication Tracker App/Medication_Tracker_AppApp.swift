@@ -31,7 +31,7 @@ struct Medication_Tracker_AppApp: App {
             defaults.set("tiger@u.pacific.edu" , forKey: "email")
         }
         if defaults.integer(forKey: "age") == 0 {
-            defaults.set("21" , forKey: "age")
+            defaults.set(21 , forKey: "age")
         }
         if defaults.string(forKey: "gender") == nil {
             defaults.set("Tiger" , forKey: "gender")
@@ -47,8 +47,8 @@ struct Medication_Tracker_AppApp: App {
                     themes == "dark" ? .dark :
                     nil
                 )
-            AddMedView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+            //AddMedView()
+                //.environment(\.managedObjectContext, persistenceController.container.viewContext)
         }
     }
 }
