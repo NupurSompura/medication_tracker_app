@@ -13,6 +13,7 @@ struct Medication: Identifiable, Codable {
     var dosage: String
     var intervalHours: Int
     var description: String
+    var nextDose: Date
 }
 
 extension Medication {
@@ -24,6 +25,7 @@ extension Medication {
         self.dosage = try container.decode(String.self, forKey: .dosage)
         self.intervalHours = try container.decode(Int.self, forKey: .intervalHours)
         self.description = try container.decode(String.self, forKey: .description)
+        self.nextDose = Date().addingTimeInterval(3600)
     }
 }
 

@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct MedListView: View {
+    @EnvironmentObject var medStorage: MedStorage
     @State private var searchText = ""
     
     let medications = loadMedications()
@@ -41,19 +42,23 @@ struct MedListView: View {
                     }
                 }
             }
-            .navigationBarTitle("Medications")
             .navigationTitle("Medications")
-                        .toolbar {
-                            ToolbarItem(placement: .navigationBarTrailing) {
-                                NavigationLink(destination: CreateMedView()) {
-                                    Image(systemName: "plus")
-                                }
-                            }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink(
+                        destination: CreateMedView { newMed in
+                            medStorage.add(newMed)
                         }
+                    ) {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
         }
     }
 }
 
 #Preview {
     MedListView()
+        .environmentObject(MedStorage())
 }

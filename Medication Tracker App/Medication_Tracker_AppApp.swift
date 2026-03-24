@@ -7,11 +7,14 @@
 
 import SwiftUI
 import CoreData
+import Combine
 
 @main
 struct Medication_Tracker_AppApp: App {
     @AppStorage("themes") private var themes = "system"
     let persistenceController = PersistenceController.shared
+    
+    @StateObject var medStorage = MedStorage()
     
     init() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) {
@@ -41,6 +44,7 @@ struct Medication_Tracker_AppApp: App {
     var body: some Scene {
         WindowGroup {
             MainView()
+                .environmentObject(medStorage)
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 .preferredColorScheme(
                     themes == "light" ? .light :

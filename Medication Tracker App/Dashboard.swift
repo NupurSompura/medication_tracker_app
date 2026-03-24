@@ -8,41 +8,75 @@
 import SwiftUI
 
 struct Dashboard: View {
+    @EnvironmentObject var medStorage: MedStorage
+    
+    var dueSoon: [Medication] {
+        let now = Date()
+        let oneHourFromNow = now.addingTimeInterval(3600)
+        
+        return medStorage.medications.filter { med in
+            med.nextDose >= now && med.nextDose <= oneHourFromNow
+        }
+    }
+    
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing:24) {
-                Text("Dashboard")
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                
                 Text("Due Medications")
                     .font(.title2)
                     .fontWeight(.bold)
                     .foregroundColor(.secondary)
+                
+                if dueSoon.isEmpty {
+                    Text("No medications due within the next hour.")
+                        .foregroundColor(.secondary)
+                } else {
+                    ForEach(dueSoon) { med in
+                        DashboardCard(
+                            medication: med,
+                            onTake: {
+                                medStorage.medications.removeAll { $0.id == med.id }
+                            }
+                        )
+                    }
+                }
             }
-            .navigationTitle("Dashboard")
+            .navigationTitle("Welcome Back")
         }
     }
 }
 
 struct DashboardCard: View {
-    let title: String
-    let value: String
+    let medication: Medication
+    let onTake: () -> Void
     
     var body: some View {
-        VStack {
-            Text(value)
-                .font(.title)
-                .fontWeight(.bold)
-            Text(title)
+        VStack(alignment: .leading, spacing: 8) {
+            Text(medication.name)
+                .font(.headline)
+            
+            Text(medication.dosage)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+            
+            Text("Due at \(medication.nextDose.formatted(date: .omitted, time: .shortened))")
                 .font(.caption)
                 .foregroundColor(.secondary)
+            
+            Button("Take") {
+                onTake()
+            }
+            .buttonStyle(.borderedProminent)
+            .padding(.top, 4)
         }
-        .frame(width: 120, height: 100)
+        .padding()
+        .frame(maxWidth: .infinity,alignment: .leading)
         .background(Color.blue.opacity(0.20))
+        .cornerRadius(12)
     }
 }
 
 #Preview {
     Dashboard()
+        .environmentObject(MedStorage())
 }

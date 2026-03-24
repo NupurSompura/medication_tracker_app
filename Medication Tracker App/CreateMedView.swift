@@ -11,6 +11,8 @@ import SwiftUI
 struct CreateMedView: View {
     @Environment(\.dismiss) private var dismiss
     
+    let onSave: (Medication) -> Void
+    
     @State private var name = ""
     @State private var dosage = ""
     @State private var intervalHours = 8
@@ -34,6 +36,16 @@ struct CreateMedView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        let newMed = Medication(
+                            id: UUID(),
+                            name: name,
+                            dosage: dosage,
+                            intervalHours: intervalHours,
+                            description: description,
+                            nextDose: Date().addingTimeInterval(Double(intervalHours) * 3600)
+                        )
+                        
+                        onSave(newMed)
                         // For now, this just closes the screen.
                         // No storage, no saving.
                         dismiss()
@@ -50,5 +62,6 @@ struct CreateMedView: View {
 }
 
 #Preview {
-    CreateMedView()
+    CreateMedView { _ in }
+        .environmentObject(MedStorage())
 }

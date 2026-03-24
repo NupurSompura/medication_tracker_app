@@ -14,11 +14,11 @@ struct MainView: View {
                 .tabItem {
                     Label("Dashboard", systemImage: "house.circle")
                 }
-            MedListView()
+            AddMedView()
                 .tabItem {
                     Label("List", systemImage: "cross.vial")
                 }
-            AddMedView()
+            MedListView()
                 .tabItem {
                     Label("Add Medication", systemImage: "plus")
                 }
@@ -36,4 +36,5 @@ struct MainView: View {
 
 #Preview {
     MainView()
+        .environmentObject(MedStorage())
 }

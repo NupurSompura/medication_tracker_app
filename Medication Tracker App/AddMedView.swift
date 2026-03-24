@@ -14,7 +14,8 @@ struct AddMedView: View {
         name: "Acetaminophen",
         dosage: "500 mg",
         intervalHours: 4,
-        description: "Pain reliever"
+        description: "Pain reliever",
+        nextDose: Date(timeIntervalSinceNow: 1000)
     )
     
     var body: some View {
