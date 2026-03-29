@@ -8,18 +8,21 @@
 import SwiftUI
 
 struct MedDetailView: View {
+    @EnvironmentObject var fontManager: FontManager
     
     let medication: Medication
     
     var body: some View {
         VStack(spacing: 20) {
             Text(medication.name)
+                .appFont(weight: .bold)
                 .font(.largeTitle)
-                .bold()
             
             Text("Dosage: \(medication.dosage)")
+                .appFont()
             
             Text(medication.description)
+                .appFont()
                 .multilineTextAlignment(.center)
                 .padding()
         }

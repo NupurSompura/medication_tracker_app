@@ -8,80 +8,66 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @EnvironmentObject var fontManager: FontManager
+    
     @AppStorage("reminderEnabled") private var remindersEnabled = true
     @AppStorage("reminderSound") private var reminderSound = true
     @AppStorage("vibrationEnabled") private var vibrationEnabled = true
     @AppStorage("selectedTheme") private var themes = "system"
-    @AppStorage("fontSize") private var fontSize: Double = 14.0
+    @AppStorage("fontSize") private var fontSize: Double = 17.0
+    
+    @State private var tempFontSize: Double = 17.0
+    
+    init() {
+        let saved = UserDefaults.standard.double(forKey: "fontSize")
+        _tempFontSize = State(initialValue: saved == 0.0 ? 17.0 : saved)
+    }
     
     var body: some View {
         NavigationStack {
             Form {
-                Section(header: Text("Notifications")) {
+                Section(header: Text("Notifications").appFont(weight: .semibold)) {
                     Toggle("Enable Reminders", isOn: $remindersEnabled)
+                        .appFont()
                     Toggle("Play Sound", isOn: $reminderSound)
+                        .appFont()
                     Toggle("Vibration", isOn: $vibrationEnabled)
+                        .appFont()
                 }
                 
-                Section(header: Text("Appearance")) {
+                Section(header: Text("Appearance").appFont(weight: .semibold)) {
                     Picker("Theme", selection: $themes) {
-                        Text("System").tag("system")
-                        Text("Light").tag("light")
-                        Text("Dark").tag("dark")
+                        Text("System").tag("system").appFont()
+                        Text("Light").tag("light").appFont()
+                        Text("Dark").tag("dark").appFont()
                     }
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Preview Theme")
-                            .font(.headline)
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(previewBackgroundColor)
-                                .frame(height: 100)
-                                .shadow(radius: 5)
-                            VStack(spacing: 10) {
-                                Image("AppIcon")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 60, height: 60)
-                            }
-                            Text("Welcome to the Settings Menu")
-                                .font(.largeTitle)
-                                .multilineTextAlignment(.center)
-                                .foregroundColor(previewTextColor)
-                        }
-                    }
+                    .appFont()
                 }
-                Section(header: Text("Font Size")) {
+                Section(header: Text("Font Size").appFont(weight: .semibold)) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Slider(value: $fontSize, in: 12...30) {
-                            Text("Font Size")
+                        Slider(value: $tempFontSize, in: 17...30) {
+                            Text("Font Size").appFont()
                         }
                         Text("Preview Text")
-                            .font(.system(size: fontSize))
+                            .font(.system(size: tempFontSize))
+                            .appFont()
                             .padding(.top, 4)
+                        Button("Apply") {
+                            fontManager.baseSize = tempFontSize
+                        }
+                        .appFont(weight: .bold)
+                        .buttonStyle(.borderedProminent)
+                        .padding(.top, 6)
                     }
                 }
             }
             .navigationTitle("Settings")
-        }
-    }
-    
-    private var previewBackgroundColor: Color {
-            switch themes {
-            case "light": return Color.white
-            case "dark": return Color.black
-            default: return Color(UIColor.systemBackground)
-            }
-        }
-
-    private var previewTextColor: Color {
-        switch themes {
-        case "light": return Color.black
-        case "dark": return Color.white
-        default: return Color.primary
+            .appFont(weight: .semibold)
         }
     }
 }
 
 #Preview {
     SettingsView()
+        .environmentObject(FontManager())
 }

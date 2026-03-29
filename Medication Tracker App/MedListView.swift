@@ -9,6 +9,8 @@ import SwiftUI
 
 struct MedListView: View {
     @EnvironmentObject var medStorage: MedStorage
+    @EnvironmentObject var fontManager: FontManager
+    
     @State private var searchText = ""
     
     let medications = loadMedications()
@@ -31,6 +33,7 @@ struct MedListView: View {
         NavigationView{
             VStack {
                 TextField("Search medications", text: $searchText)
+                    .appFont()
                     .padding(10)
                     .background(Color(.systemGray6))
                     .cornerRadius(10)
@@ -39,10 +42,12 @@ struct MedListView: View {
                 List(filteredMeds) { med in
                     NavigationLink(destination: MedDetailView(medication: med)) {
                         Text(med.name)
+                            .appFont()
                     }
                 }
             }
             .navigationTitle("Medications")
+            .appFont(weight: .semibold)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     NavigationLink(
@@ -61,4 +66,5 @@ struct MedListView: View {
 #Preview {
     MedListView()
         .environmentObject(MedStorage())
+        .environmentObject(FontManager())
 }

@@ -9,6 +9,7 @@ import SwiftUI
 import UserNotifications
 
 struct AddMedView: View {
+    @EnvironmentObject var fontManager: FontManager
     // testing only
     let medication = Medication(
         name: "Acetaminophen",
@@ -21,22 +22,26 @@ struct AddMedView: View {
     var body: some View {
         VStack(spacing: 20) {
             Text(medication.name)
+                .appFont(weight: .bold)
                 .font(.largeTitle)
-                .bold()
             
             Text("Dosage: \(medication.dosage)")
+                .appFont()
             
             Text(medication.description)
+                .appFont()
                 .multilineTextAlignment(.center)
                 .padding()
             
             Button("Take Now") {
                 scheduleNotification(for: medication)
             }
+            .appFont(weight: .bold)
             .buttonStyle(.borderedProminent)
         }
         .padding()
         .navigationTitle("Add Medication")
+        .appFont(weight: .semibold)
         .onAppear {
             requestNotificationPermission()
         }
@@ -78,4 +83,5 @@ struct AddMedView: View {
 
 #Preview {
     AddMedView()
+        .environmentObject(FontManager())
 }

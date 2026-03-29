@@ -37,4 +37,5 @@ struct MainView: View {
 #Preview {
     MainView()
         .environmentObject(MedStorage())
+        .environmentObject(FontManager())
 }

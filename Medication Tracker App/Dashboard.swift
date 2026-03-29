@@ -9,7 +9,9 @@ import SwiftUI
 
 struct Dashboard: View {
     @EnvironmentObject var medStorage: MedStorage
+    @EnvironmentObject var fontManager: FontManager
     
+    // filters medications that are due in the next hour
     var dueSoon: [Medication] {
         let now = Date()
         let oneHourFromNow = now.addingTimeInterval(3600)
@@ -23,12 +25,12 @@ struct Dashboard: View {
         NavigationStack {
             VStack(alignment: .leading, spacing:24) {
                 Text("Due Medications")
-                    .font(.title2)
-                    .fontWeight(.bold)
+                    .appFont(weight: .semibold)
                     .foregroundColor(.secondary)
                 
                 if dueSoon.isEmpty {
                     Text("No medications due within the next hour.")
+                        .appFont()
                         .foregroundColor(.secondary)
                 } else {
                     ForEach(dueSoon) { med in
@@ -41,7 +43,9 @@ struct Dashboard: View {
                     }
                 }
             }
+            .padding(.horizontal)
             .navigationTitle("Welcome Back")
+            .appFont(weight: .semibold)
         }
     }
 }
@@ -53,19 +57,20 @@ struct DashboardCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(medication.name)
-                .font(.headline)
+                .appFont(weight: .semibold)
             
             Text(medication.dosage)
-                .font(.subheadline)
+                .appFont()
                 .foregroundColor(.secondary)
             
             Text("Due at \(medication.nextDose.formatted(date: .omitted, time: .shortened))")
-                .font(.caption)
+                .appFont(weight: .light)
                 .foregroundColor(.secondary)
             
             Button("Take") {
                 onTake()
             }
+            .appFont(weight: .bold)
             .buttonStyle(.borderedProminent)
             .padding(.top, 4)
         }
@@ -79,4 +84,5 @@ struct DashboardCard: View {
 #Preview {
     Dashboard()
         .environmentObject(MedStorage())
+        .environmentObject(FontManager())
 }

@@ -10,6 +10,7 @@ import SwiftUI
 
 struct CreateMedView: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var fontManager: FontManager
     
     let onSave: (Medication) -> Void
     
@@ -21,18 +22,19 @@ struct CreateMedView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(header: Text("Medication Details")) {
-                    TextField("Name", text: $name)
-                    TextField("Dosage (e.g. 200mg)", text: $dosage)
+                Section(header: Text("Medication Details").appFont(weight: .semibold)) {
+                    TextField("Name", text: $name).appFont()
+                    TextField("Dosage (e.g. 200mg)", text: $dosage).appFont()
                     
                     Stepper("Every \(intervalHours) hours",
                             value: $intervalHours,
-                            in: 1...24)
+                            in: 1...24).appFont()
                     
-                    TextField("Description (optional)", text: $description)
+                    TextField("Description (optional)", text: $description).appFont()
                 }
             }
             .navigationTitle("Add Medication")
+            .appFont(weight: .semibold)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
@@ -46,15 +48,15 @@ struct CreateMedView: View {
                         )
                         
                         onSave(newMed)
-                        // For now, this just closes the screen.
-                        // No storage, no saving.
                         dismiss()
                     }
                     .disabled(name.isEmpty || dosage.isEmpty)
+                    .appFont(weight: .bold)
                 }
                 
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .appFont()
                 }
             }
         }
@@ -64,4 +66,5 @@ struct CreateMedView: View {
 #Preview {
     CreateMedView { _ in }
         .environmentObject(MedStorage())
+        .environmentObject(FontManager())
 }
