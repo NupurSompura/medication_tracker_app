@@ -11,12 +11,18 @@ struct Dashboard: View {
     @EnvironmentObject var medStorage: MedStorage
     @EnvironmentObject var fontManager: FontManager
     
+    // will be used later after actveMeds is implemented
+    // hard-coded medications
+    let staticMeds = loadMedications()
+    
     // filters medications that are due in the next hour
     var dueSoon: [Medication] {
         let now = Date()
         let oneHourFromNow = now.addingTimeInterval(3600)
         
-        return medStorage.medications.filter { med in
+        // change medStorage.userMeds -> activeMeds list later
+        // filters active meds that need to be taken in the next hour
+        return medStorage.userMeds.filter { med in
             med.nextDose >= now && med.nextDose <= oneHourFromNow
         }
     }
@@ -28,16 +34,20 @@ struct Dashboard: View {
                     .appFont(weight: .semibold)
                     .foregroundColor(.secondary)
                 
+                // message if no medications are due
                 if dueSoon.isEmpty {
                     Text("No medications due within the next hour.")
                         .appFont()
                         .foregroundColor(.secondary)
                 } else {
+                    // will be implemented when activeMeds in implemented
                     ForEach(dueSoon) { med in
                         DashboardCard(
                             medication: med,
+                            // will remove from activeMeds
+                            // currently removing from userMeds (empty)
                             onTake: {
-                                medStorage.medications.removeAll { $0.id == med.id }
+                                medStorage.userMeds.removeAll { $0.id == med.id }
                             }
                         )
                     }
@@ -50,6 +60,7 @@ struct Dashboard: View {
     }
 }
 
+// structure for card of each active medications to show on the dashboard
 struct DashboardCard: View {
     let medication: Medication
     let onTake: () -> Void
