@@ -46,6 +46,7 @@ struct Medication_Tracker_AppApp: App {
         WindowGroup {
             MainView()
                 .environmentObject(medStorage)
+                .environmentObject(fontManager)
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 .preferredColorScheme(
                     themes == "light" ? .light :

@@ -82,7 +82,7 @@ struct ActiveMedCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.green.opacity(0.20))
+        .background(Color.blue.opacity(0.20))
         .cornerRadius(12)
     }
 }
