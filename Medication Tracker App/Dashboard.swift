@@ -55,10 +55,10 @@ struct Dashboard: View {
                     }
                 }
             }
+            .navigationTitle("Welcome Back")
+            .padding(.horizontal)
+            .appFont(weight: .semibold)
         }
-        .padding(.horizontal)
-        .navigationTitle("Welcome Back")
-        .appFont(weight: .semibold)
     }
 }
 
