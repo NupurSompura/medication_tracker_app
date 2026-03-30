@@ -56,25 +56,47 @@ struct MedListView: View {
                     // list of user created medications
                     Section("Your Medications") {
                         ForEach(filteredUserMeds) { med in
-                            NavigationLink(destination: MedDetailView(medication: med)) {
-                                Text(med.name)
-                                    .appFont()
-                                    .foregroundColor(.blue)
+                            HStack {
+                                NavigationLink(destination: MedDetailView(medication: med)) {
+                                    Text(med.name)
+                                        .appFont()
+                                        .foregroundColor(.blue)
+                                }
+                                Spacer()
+                                
+                                Button {
+                                    medStorage.addActiveMed(med)
+                                } label: {
+                                    Text("Add")
+                                        .appFont(weight: .semibold)
+                                }
+                                .buttonStyle(.bordered)
                             }
                         }
                         // user-meds can be deleted
                         .onDelete {offset in
-                            medStorage.delete(at: offset)
+                            medStorage.deleteUserMeds(at: offset)
                         }
                     }
                     
                     // list of hard-coded medications
                     Section("Medications") {
                         ForEach(filteredStaticMeds) { med in
+                            HStack {
                                 NavigationLink(destination: MedDetailView(medication: med)) {
-                                Text(med.name)
-                                    .appFont()
-                                    .foregroundColor(.blue)
+                                    Text(med.name)
+                                        .appFont()
+                                        .foregroundColor(.blue)
+                                }
+                                Spacer()
+                                
+                                Button {
+                                    medStorage.addActiveMed(med)
+                                } label: {
+                                    Text("Add")
+                                        .appFont(weight: .semibold)
+                                }
+                                .buttonStyle(.bordered)
                             }
                         }
                     }
@@ -87,7 +109,7 @@ struct MedListView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     NavigationLink(
                         destination: CreateMedView { newMed in
-                            medStorage.add(newMed)
+                            medStorage.addUserMeds(newMed)
                         }
                     ) { Image(systemName: "plus") }
                 }

@@ -44,19 +44,21 @@ struct Dashboard: View {
                     ForEach(dueSoon) { med in
                         DashboardCard(
                             medication: med,
-                            // will remove from activeMeds
-                            // currently removing from userMeds (empty)
+                            // will remove from dashboard and update the next dose
                             onTake: {
-                                medStorage.userMeds.removeAll { $0.id == med.id }
+                                medStorage.updateNextDose(for: med)
+                            },
+                            onDelete: {
+                                medStorage.removeActiveMed(med)
                             }
                         )
                     }
                 }
             }
-            .padding(.horizontal)
-            .navigationTitle("Welcome Back")
-            .appFont(weight: .semibold)
         }
+        .padding(.horizontal)
+        .navigationTitle("Welcome Back")
+        .appFont(weight: .semibold)
     }
 }
 
@@ -64,6 +66,7 @@ struct Dashboard: View {
 struct DashboardCard: View {
     let medication: Medication
     let onTake: () -> Void
+    let onDelete: () -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -78,8 +81,16 @@ struct DashboardCard: View {
                 .appFont(weight: .light)
                 .foregroundColor(.secondary)
             
-            Button("Take") {
-                onTake()
+            HStack {
+                Button("Take") {
+                    onTake()
+                }
+                .buttonStyle(.borderedProminent)
+                Button("Delete") {
+                    onDelete()
+                }
+                .buttonStyle(.bordered)
+                .foregroundColor(.red)
             }
             .appFont(weight: .bold)
             .buttonStyle(.borderedProminent)

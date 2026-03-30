@@ -14,7 +14,7 @@ struct MainView: View {
                 .tabItem {
                     Label("Dashboard", systemImage: "house.circle")
                 }
-            AddMedView()
+            ActiveMedsListView()
                 .tabItem {
                     Label("List", systemImage: "cross.vial")
                 }
