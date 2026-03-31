@@ -65,7 +65,11 @@ class MedStorage: ObservableObject {
     // Same as above for Active Medications
     func addActiveMed(_ med: Medication) {
         if !activeMeds.contains(where: { $0.id == med.id }) {
-            activeMeds.append(med)
+            var newMed = med
+            
+            let interval = Double(med.intervalHours) * 3600
+            newMed.nextDose = Date().addingTimeInterval(interval)
+            activeMeds.append(newMed)
         }
     }
     
@@ -86,10 +90,12 @@ class MedStorage: ObservableObject {
         }
     }
     
-    func updateNextDose(for med: Medication) {
-        if let index = activeMeds.firstIndex(where: {$0.id == med.id}) {
+    func updateNextDose(for medID: UUID) {
+        if let index = activeMeds.firstIndex(where: {$0.id == medID}) {
             let interval = Double(activeMeds[index].intervalHours) * 3600
             activeMeds[index].nextDose = Date().addingTimeInterval(interval)
+            // for testing
+            //print("intervalHours =", activeMeds[index].intervalHours)
         }
     }
 }

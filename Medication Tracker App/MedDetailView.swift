@@ -21,6 +21,9 @@ struct MedDetailView: View {
             Text("Dosage: \(medication.dosage)")
                 .appFont()
             
+            Text("Every: \(medication.intervalHours) Hours")
+                .appFont()
+            
             Text(medication.description)
                 .appFont()
                 .multilineTextAlignment(.center)

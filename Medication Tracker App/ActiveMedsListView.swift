@@ -28,7 +28,8 @@ struct ActiveMedsListView: View {
                     ScrollView {
                         VStack(spacing: 16) {
                             ForEach(medStorage.activeMeds) { med in
-                                ActiveMedCard(medication: med, onRemove: {
+                                ActiveMedCard(medID: med.id,
+                                    onRemove: {
                                     medStorage.removeActiveMed(med)
                                 }
                                 )
@@ -47,43 +48,55 @@ struct ActiveMedsListView: View {
 
 struct ActiveMedCard: View {
     @EnvironmentObject var medStorage: MedStorage
-    let medication: Medication
+    let medID: UUID
     let onRemove: () -> Void
     
+    var medication: Medication? {
+        medStorage.activeMeds.first(where: { $0.id == medID })
+    }
+    
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(medication.name)
-                .appFont(weight: .semibold)
-            
-            Text(medication.dosage)
-                .appFont()
-                .foregroundColor(.secondary)
-            
-            Text("Next dose: \(medication.nextDose.formatted(date: .omitted, time: .shortened))")
-                .appFont(weight: .light)
-                .foregroundColor(.secondary)
-            
-            HStack {
-                Button("Take") {
-                    medStorage.updateNextDose(for: medication)
-                }
-                .buttonStyle(.borderedProminent)
+        if let medication = medication {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(medication.name)
+                    .appFont(weight: .semibold)
                 
-                Button("Delete") {
-                    medStorage.removeActiveMed(medication)
+                Text(medication.dosage)
+                    .appFont()
+                    .foregroundColor(.secondary)
+                
+                if let next = medication.nextDose {
+                    Text("Next dose: \(next.formatted(date: .omitted, time: .shortened))")
+                        .appFont(weight: .light)
+                        .foregroundColor(.secondary)
+                } else {
+                    Text("Next dose: Not scheduled")
+                            .appFont(weight: .light)
+                            .foregroundColor(.secondary)
                 }
+                
+                HStack {
+                    Button("Take") {
+                        medStorage.updateNextDose(for: medID)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    
+                    Button("Delete") {
+                        medStorage.removeActiveMed(medication)
+                    }
+                    .buttonStyle(.bordered)
+                    .foregroundColor(.red)
+                    
+                }
+                .appFont(weight: .bold)
                 .buttonStyle(.bordered)
-                .foregroundColor(.red)
-                
+                .padding(.top, 4)
             }
-            .appFont(weight: .bold)
-            .buttonStyle(.bordered)
-            .padding(.top, 4)
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.blue.opacity(0.20))
+            .cornerRadius(12)
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.blue.opacity(0.20))
-        .cornerRadius(12)
     }
 }
 

@@ -13,7 +13,7 @@ struct Medication: Identifiable, Codable {
     var dosage: String
     var intervalHours: Int
     var description: String
-    var nextDose: Date
+    var nextDose: Date? = nil
 }
 
 extension Medication {
