@@ -6,16 +6,13 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 import Combine
 
 @main
 struct Medication_Tracker_AppApp: App {
     @AppStorage("selectedTheme") private var themes = "system"
     @StateObject var fontManager = FontManager()
-    let persistenceController = PersistenceController.shared
-    
-    @StateObject var medStorage = MedStorage()
     
     init() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) {
@@ -45,16 +42,16 @@ struct Medication_Tracker_AppApp: App {
     var body: some Scene {
         WindowGroup {
             MainView()
-                .environmentObject(medStorage)
                 .environmentObject(fontManager)
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 .preferredColorScheme(
                     themes == "light" ? .light :
                     themes == "dark" ? .dark :
                     nil
                 )
-            //AddMedView()
-                //.environment(\.managedObjectContext, persistenceController.container.viewContext)
         }
+        .modelContainer(for:
+            [UserMedication.self,
+             ActiveMedication.self
+        ])
     }
 }

@@ -6,39 +6,32 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct MedListView: View {
-    @EnvironmentObject var medStorage: MedStorage
+    @Environment(\.modelContext) private var context
     @EnvironmentObject var fontManager: FontManager
     
     @State private var searchText = ""
+    @State private var staticMeds: [StaticMedication] = []
     
-    // hard-cdoed medications in a static JSON
-    // can't be changed of deleted
-    let medications = loadMedications()
-    
-    init() {
-        print("Loaded medications:", medications) // debug: to print meds in console
-    }
+    // SwiftData query for user-created medications
+    @Query private var userMeds: [UserMedication]
     
     // filters the hard-coded medications
     // search for static list
-    var filteredStaticMeds: [Medication] {
-        if searchText.isEmpty {
-            return medications
-        } else {
-            return medications.filter { med in
-                med.name.localizedCaseInsensitiveContains(searchText)
-            }
-        }
+    var filteredStaticMeds: [StaticMedication] {
+        searchText.isEmpty
+            ? staticMeds
+        : staticMeds.filter { $0.name.localizedCaseInsensitiveContains(searchText)}
     }
     
     // filters the user-created medications
     // search for dynamic list
-    var filteredUserMeds: [Medication] {
+    var filteredUserMeds: [UserMedication] {
         searchText.isEmpty
-            ? medStorage.userMeds
-        : medStorage.userMeds.filter { $0.name.localizedCaseInsensitiveContains(searchText)}
+            ? userMeds
+        : userMeds.filter { $0.name.localizedCaseInsensitiveContains(searchText)}
     }
     
     var body: some View {
@@ -57,49 +50,54 @@ struct MedListView: View {
                     Section("Your Medications") {
                         ForEach(filteredUserMeds) { med in
                             HStack {
-                                NavigationLink(destination: MedDetailView(medication: med)) {
+                                NavigationLink(destination: MedDetailView(userMedication: med)) {
                                     Text(med.name)
                                         .appFont()
                                         .foregroundColor(.blue)
                                 }
                                 Spacer()
                                 
-                                Button {
-                                    medStorage.addActiveMed(med)
-                                } label: {
-                                    Text("Add")
-                                        .appFont(weight: .semibold)
+                                Button("Add") {
+                                    addUserMedToActive(med)
                                 }
                                 .buttonStyle(.bordered)
+                                .appFont(weight: .semibold)
                             }
                         }
-                        // user-meds can be deleted
-                        .onDelete {offset in
-                            medStorage.deleteUserMeds(at: offset)
-                        }
+                        .onDelete(perform: deleteUserMeds)
                     }
                     
                     // list of hard-coded medications
                     Section("Medications") {
                         ForEach(filteredStaticMeds) { med in
                             HStack {
-                                NavigationLink(destination: MedDetailView(medication: med)) {
+                                NavigationLink {
+                                    MedDetailView(staticMedication: med)
+                                } label: {
                                     Text(med.name)
                                         .appFont()
                                         .foregroundColor(.blue)
                                 }
+
                                 Spacer()
-                                
-                                Button {
-                                    medStorage.addActiveMed(med)
-                                } label: {
-                                    Text("Add")
-                                        .appFont(weight: .semibold)
+
+                                Button("Add") {
+                                    addStaticMedToActive(med)
                                 }
                                 .buttonStyle(.bordered)
+                                .appFont(weight: .semibold)
                             }
                         }
                     }
+                }
+                .onAppear {
+                    if staticMeds.isEmpty {
+                        staticMeds = loadMedications()
+                        print("Loaded static meds: ", staticMeds.count)
+                    }
+                }
+                .refreshable {
+                    staticMeds = loadMedications()
                 }
             }
             .navigationTitle("Medications")
@@ -108,18 +106,45 @@ struct MedListView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     NavigationLink(
-                        destination: CreateMedView { newMed in
-                            medStorage.addUserMeds(newMed)
-                        }
-                    ) { Image(systemName: "plus") }
+                        destination: CreateMedView())
+                            { Image(systemName: "plus") }
                 }
             }
         }
+    }
+    
+    // function for deleting user medications from the Medication List
+    private func deleteUserMeds(at offsets: IndexSet) {
+        for index in offsets {
+            context.delete(userMeds[index])
+        }
+    }
+    
+    private func addUserMedToActive(_ med: UserMedication) {
+        let active = ActiveMedication(
+            name: med.name,
+            dosage: med.dosage,
+            intervalHours: med.intervalHours,
+            med_description: med.med_description,
+            nextDose: Date().addingTimeInterval(Double(med.intervalHours) * 3600)
+        )
+        context.insert(active)
+    }
+    
+    private func addStaticMedToActive(_ med: StaticMedication) {
+        let newMed = ActiveMedication(
+            name: med.name,
+            dosage: med.dosage,
+            intervalHours: med.intervalHours,
+            med_description: med.med_description,
+            nextDose: Date().addingTimeInterval(Double(med.intervalHours) * 3600)
+        )
+        context.insert(newMed)
     }
 }
 
 #Preview {
     MedListView()
-        .environmentObject(MedStorage())
         .environmentObject(FontManager())
+    
 }

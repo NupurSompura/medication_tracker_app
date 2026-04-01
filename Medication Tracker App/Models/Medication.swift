@@ -6,29 +6,71 @@
 //
 
 import Foundation
+import SwiftData
 
-struct Medication: Identifiable, Codable {
-    var id: UUID = UUID()
+struct StaticMedication: Codable, Identifiable {
+    var id = UUID()
     var name: String
     var dosage: String
     var intervalHours: Int
-    var description: String
-    var nextDose: Date? = nil
-}
-
-extension Medication {
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-
-        self.id = (try? container.decode(UUID.self, forKey: .id)) ?? UUID()
-        self.name = try container.decode(String.self, forKey: .name)
-        self.dosage = try container.decode(String.self, forKey: .dosage)
-        self.intervalHours = try container.decode(Int.self, forKey: .intervalHours)
-        self.description = try container.decode(String.self, forKey: .description)
-        self.nextDose = Date().addingTimeInterval(3600)
+    var med_description: String
+    
+    enum CodingKeys: String, CodingKey {
+            case name
+            case dosage
+            case intervalHours
+            case med_description
     }
 }
 
-struct MedicationData: Codable {
-    let medications: [Medication]
+@Model
+class UserMedication {
+    @Attribute(.unique) var id: UUID
+    var name: String
+    var dosage: String
+    var intervalHours: Int
+    var med_description: String
+    var nextDose: Date?
+    
+    init(
+        id: UUID = UUID(),
+        name: String,
+        dosage: String,
+        intervalHours: Int,
+        med_description: String,
+        nextDose: Date? = nil,
+    ) {
+        self.id = id
+        self.name = name
+        self.dosage = dosage
+        self.intervalHours = intervalHours
+        self.med_description = med_description
+        self.nextDose = nextDose
+    }
+}
+
+@Model
+class ActiveMedication {
+    @Attribute(.unique) var id: UUID
+    var name: String
+    var dosage: String
+    var intervalHours: Int
+    var med_description: String
+    var nextDose: Date?
+    
+    init(
+        id: UUID = UUID(),
+        name: String,
+        dosage: String,
+        intervalHours: Int,
+        med_description: String,
+        nextDose: Date? = nil,
+    ) {
+        self.id = id
+        self.name = name
+        self.dosage = dosage
+        self.intervalHours = intervalHours
+        self.med_description = med_description
+        self.nextDose = nextDose
+    }
 }

@@ -1,76 +1,74 @@
-{
-  "medications": [
+[
     {
       "name": "Acetaminophen",
       "dosage": "500–1000 mg",
       "intervalHours": 4,
-      "description": "Used for pain and fever relief. Do not exceed 3000 mg per day."
+      "med_description": "Used for pain and fever relief. Do not exceed 3000 mg per day."
     },
     {
       "name": "Ibuprofen",
       "dosage": "200–400 mg",
       "intervalHours": 6,
-      "description": "Used for pain, inflammation, and fever."
+      "med_description": "Used for pain, inflammation, and fever."
     },
     {
       "name": "Naproxen",
       "dosage": "220 mg",
       "intervalHours": 8,
-      "description": "Long-lasting pain reliever for inflammation and joint pain."
+      "med_description": "Long-lasting pain reliever for inflammation and joint pain."
     },
     {
       "name": "Aspirin",
       "dosage": "325–650 mg",
       "intervalHours": 4,
-      "description": "Pain reliever and fever reducer."
+      "med_description": "Pain reliever and fever reducer."
     },
     {
       "name": "Loratadine",
       "dosage": "10 mg",
       "intervalHours": 24,
-      "description": "Antihistamine used to treat allergy symptoms."
+      "med_description": "Antihistamine used to treat allergy symptoms."
     },
     {
       "name": "Cetirizine",
       "dosage": "10 mg",
       "intervalHours": 24,
-      "description": "Allergy medication that relieves sneezing, runny nose, and itching."
+      "med_description": "Allergy medication that relieves sneezing, runny nose, and itching."
     },
     {
       "name": "Diphenhydramine",
       "dosage": "25–50 mg",
       "intervalHours": 6,
-      "description": "Used for allergies and sometimes as a sleep aid."
+      "med_description": "Used for allergies and sometimes as a sleep aid."
     },
     {
       "name": "Omeprazole",
       "dosage": "20 mg",
       "intervalHours": 24,
-      "description": "Reduces stomach acid and treats frequent heartburn."
+      "med_description": "Reduces stomach acid and treats frequent heartburn."
     },
     {
       "name": "Famotidine",
       "dosage": "10–20 mg",
       "intervalHours": 12,
-      "description": "Reduces stomach acid and helps relieve heartburn."
+      "med_description": "Reduces stomach acid and helps relieve heartburn."
     },
     {
       "name": "Loperamide",
       "dosage": "4 mg initial, then 2 mg",
       "intervalHours": 4,
-      "description": "Used to treat diarrhea."
+      "med_description": "Used to treat diarrhea."
     },
     {
       "name": "NyQuil Cold & Flu Liquid",
       "dosage": "30 mL",
       "intervalHours": 6,
-      "description": "Multi-symptom nighttime cold and flu relief including fever, cough, and sore throat."
+      "med_description": "Multi-symptom nighttime cold and flu relief including fever, cough, and sore throat."
     },
     {
       "name": "Mucinex Fast-Max Cold & Flu",
       "dosage": "20 mL",
       "intervalHours": 4,
-      "description": "Multi-symptom cold and flu relief including cough, congestion, fever, and sore throat."
+      "med_description": "Multi-symptom cold and flu relief including cough, congestion, fever, and sore throat."
     }
-  ]
-}
+]

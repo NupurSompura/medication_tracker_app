@@ -5,15 +5,14 @@
 //  Created by Nupur on 3/23/26.
 //
 
-import Foundation
 import SwiftUI
+import SwiftData
 
 struct CreateMedView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @EnvironmentObject var fontManager: FontManager
-    
-    let onSave: (Medication) -> Void
-    
+        
     @State private var name = ""
     @State private var dosage = ""
     @State private var intervalHours = 8
@@ -24,6 +23,7 @@ struct CreateMedView: View {
             Form {
                 Section(header: Text("Medication Details").appFont(weight: .semibold)) {
                     TextField("Name", text: $name).appFont()
+                    
                     TextField("Dosage (e.g. 200mg)", text: $dosage).appFont()
                     
                     Stepper("Every \(intervalHours) hours",
@@ -33,21 +33,19 @@ struct CreateMedView: View {
                     TextField("Description (optional)", text: $description).appFont()
                 }
             }
-            .navigationTitle("Add Medication")
+            .navigationTitle("Create New Medication")
             .appFont(weight: .semibold)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        let newMed = Medication(
-                            id: UUID(),
+                        let newMed = UserMedication(
                             name: name,
                             dosage: dosage,
                             intervalHours: intervalHours,
-                            description: description,
-                            nextDose: Date().addingTimeInterval(Double(intervalHours) * 3600)
+                            med_description: description,
+                            nextDose: nil,
                         )
-                        
-                        onSave(newMed)
+                        context.insert(newMed)
                         dismiss()
                     }
                     .disabled(name.isEmpty || dosage.isEmpty)
@@ -64,7 +62,6 @@ struct CreateMedView: View {
 }
 
 #Preview {
-    CreateMedView { _ in }
-        .environmentObject(MedStorage())
+    CreateMedView()
         .environmentObject(FontManager())
 }

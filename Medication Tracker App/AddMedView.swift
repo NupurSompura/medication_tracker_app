@@ -8,44 +8,44 @@
 import SwiftUI
 import UserNotifications
 
-struct AddMedView: View {
-    @EnvironmentObject var fontManager: FontManager
+//struct AddMedView: View {
+//    @EnvironmentObject var fontManager: FontManager
     // testing only
-    let medication = Medication(
-        name: "Acetaminophen",
-        dosage: "500 mg",
-        intervalHours: 4,
-        description: "Pain reliever",
-        nextDose: Date(timeIntervalSinceNow: 1000)
-    )
+//    let medication = Medication(
+//        name: "Acetaminophen",
+//        dosage: "500 mg",
+//        intervalHours: 4,
+//        description: "Pain reliever",
+//        nextDose: Date(timeIntervalSinceNow: 1000)
+//    )
     
-    var body: some View {
-        VStack(spacing: 20) {
-            Text(medication.name)
-                .appFont(weight: .bold)
-                .font(.largeTitle)
-            
-            Text("Dosage: \(medication.dosage)")
-                .appFont()
-            
-            Text(medication.description)
-                .appFont()
-                .multilineTextAlignment(.center)
-                .padding()
-            
-            Button("Take Now") {
-                scheduleNotification(for: medication)
-            }
-            .appFont(weight: .bold)
-            .buttonStyle(.borderedProminent)
-        }
-        .padding()
-        .navigationTitle("Add Medication")
-        .appFont(weight: .semibold)
-        .onAppear {
-            requestNotificationPermission()
-        }
-    }
+//    var body: some View {
+//        VStack(spacing: 20) {
+//            Text(medication.name)
+//                .appFont(weight: .bold)
+//                .font(.largeTitle)
+//            
+//            Text("Dosage: \(medication.dosage)")
+//                .appFont()
+//            
+//            Text(medication.med_description)
+//                .appFont()
+//                .multilineTextAlignment(.center)
+//                .padding()
+//            
+//            Button("Take Now") {
+//                scheduleNotification(for: medication)
+//            }
+//            .appFont(weight: .bold)
+//            .buttonStyle(.borderedProminent)
+//        }
+//        .padding()
+//        .navigationTitle("Add Medication")
+//        .appFont(weight: .semibold)
+//        .onAppear {
+//            requestNotificationPermission()
+//        }
+//    }
     
     // request permission for notifications
     func requestNotificationPermission() {
@@ -60,7 +60,7 @@ struct AddMedView: View {
         }
     }
     // schedule notification
-    func scheduleNotification (for med: Medication) {
+    func scheduleNotification (for med: ActiveMedication) {
         let content = UNMutableNotificationContent()
         content.title = "Testing"
         content.body = "This is a notification"
@@ -79,9 +79,9 @@ struct AddMedView: View {
             }
         }
     }
-}
+//}
 
-#Preview {
-    AddMedView()
-        .environmentObject(FontManager())
-}
+//#Preview {
+//    AddMedView()
+//        .environmentObject(FontManager())
+//}
