@@ -1,0 +1,20 @@
+//
+//  NotificationDelegate.swift
+//  Medication Tracker App
+//
+//  Created by Francis  Espiritu  on 4/2/26.
+//
+import UserNotifications
+
+class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NotificationDelegate()
+    
+    // show banner and sound when app is opened
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+            completionHandler([.banner, .sound, .badge])
+        }
+    }
+

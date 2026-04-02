@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 import Combine
+import UserNotifications
 
 @main
 struct Medication_Tracker_AppApp: App {
@@ -15,7 +16,7 @@ struct Medication_Tracker_AppApp: App {
     @StateObject var fontManager = FontManager()
     
     init() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge, .criticalAlert]) {
             granted, error in
             if granted {
                 print("Notifications allowed")
