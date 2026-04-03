@@ -21,24 +21,28 @@ struct MedListView: View {
     // filters the hard-coded medications
     // search for static list
     var filteredStaticMeds: [StaticMedication] {
-        searchText.isEmpty
-            ? staticMeds
-        : staticMeds.filter { $0.name.localizedCaseInsensitiveContains(searchText)}
+        guard !searchText.isEmpty else {return staticMeds}
+        return staticMeds.filter { $0.name.localizedCaseInsensitiveContains(searchText) ||
+            $0.ingredient.contains { $0.localizedCaseInsensitiveContains(searchText)} ||
+            $0.type.contains { $0.localizedCaseInsensitiveContains(searchText)}
+        }
     }
     
     // filters the user-created medications
     // search for dynamic list
     var filteredUserMeds: [UserMedication] {
-        searchText.isEmpty
-            ? userMeds
-        : userMeds.filter { $0.name.localizedCaseInsensitiveContains(searchText)}
+        guard !searchText.isEmpty else {return userMeds}
+        return userMeds.filter { $0.name.localizedCaseInsensitiveContains(searchText) ||
+            $0.ingredient.contains { $0.localizedCaseInsensitiveContains(searchText)} ||
+            $0.type.contains { $0.localizedCaseInsensitiveContains(searchText)}
+        }
     }
     
     var body: some View {
         NavigationView{
             VStack {
                 // Search Bar
-                TextField("Search medications", text: $searchText)
+                TextField("Search medications by name, ingredients, or type", text: $searchText)
                     .appFont()
                     .padding(10)
                     .background(Color(.systemGray6))
@@ -123,6 +127,8 @@ struct MedListView: View {
     private func addUserMedToActive(_ med: UserMedication) {
         let active = ActiveMedication(
             name: med.name,
+            ingredient: med.ingredient,
+            type: med.type,
             dosage: med.dosage,
             intervalHours: med.intervalHours,
             med_description: med.med_description,
@@ -134,6 +140,8 @@ struct MedListView: View {
     private func addStaticMedToActive(_ med: StaticMedication) {
         let newMed = ActiveMedication(
             name: med.name,
+            ingredient: med.ingredient,
+            type: med.type,
             dosage: med.dosage,
             intervalHours: med.intervalHours,
             med_description: med.med_description,
