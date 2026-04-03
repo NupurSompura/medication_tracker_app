@@ -11,15 +11,19 @@ import SwiftData
 struct StaticMedication: Codable, Identifiable {
     var id = UUID()
     var name: String
+    var ingredient: [String] = []
+    var type: [String] = []
     var dosage: String
     var intervalHours: Int
     var med_description: String
     
     enum CodingKeys: String, CodingKey {
-            case name
-            case dosage
-            case intervalHours
-            case med_description
+        case name
+        case ingredient
+        case type
+        case dosage
+        case intervalHours
+        case med_description
     }
 }
 
@@ -27,6 +31,8 @@ struct StaticMedication: Codable, Identifiable {
 class UserMedication {
     @Attribute(.unique) var id: UUID
     var name: String
+    var ingredient: [String] = []
+    var type: [String] = []
     var dosage: String
     var intervalHours: Int
     var med_description: String
@@ -35,6 +41,8 @@ class UserMedication {
     init(
         id: UUID = UUID(),
         name: String,
+        ingredient: [String] = [],
+        type: [String] = [],
         dosage: String,
         intervalHours: Int,
         med_description: String,
@@ -42,6 +50,8 @@ class UserMedication {
     ) {
         self.id = id
         self.name = name
+        self.ingredient = ingredient
+        self.type = type
         self.dosage = dosage
         self.intervalHours = intervalHours
         self.med_description = med_description
@@ -53,6 +63,8 @@ class UserMedication {
 class ActiveMedication {
     @Attribute(.unique) var id: UUID
     var name: String
+    var ingredient: [String] = []
+    var type: [String] = []
     var dosage: String
     var intervalHours: Int
     var med_description: String
@@ -61,6 +73,8 @@ class ActiveMedication {
     init(
         id: UUID = UUID(),
         name: String,
+        ingredient: [String] = [],
+        type: [String] = [],
         dosage: String,
         intervalHours: Int,
         med_description: String,
@@ -68,6 +82,8 @@ class ActiveMedication {
     ) {
         self.id = id
         self.name = name
+        self.ingredient = ingredient
+        self.type = type
         self.dosage = dosage
         self.intervalHours = intervalHours
         self.med_description = med_description

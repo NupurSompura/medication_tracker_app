@@ -1,74 +1,114 @@
 [
     {
-      "name": "Acetaminophen",
+      "name": "Tylenol",
+      "ingredient": ["Acetaminophen"],
+      "type": ["Pain", "Fever"],
       "dosage": "500–1000 mg",
       "intervalHours": 4,
       "med_description": "Used for pain and fever relief. Do not exceed 3000 mg per day."
     },
     {
-      "name": "Ibuprofen",
+      "name": "Advil",
+      "ingredient": ["Ibuprofen"],
+      "type": ["Pain", "Fever"],
       "dosage": "200–400 mg",
       "intervalHours": 6,
       "med_description": "Used for pain, inflammation, and fever."
     },
     {
-      "name": "Naproxen",
+      "name": "Aleve",
+      "ingredient": ["Naproxen"],
+      "type": ["Pain", "Fever"],
       "dosage": "220 mg",
       "intervalHours": 8,
       "med_description": "Long-lasting pain reliever for inflammation and joint pain."
     },
     {
-      "name": "Aspirin",
+      "name":"Bayer",
+      "ingredient": ["Aspirin"],
+      "type": ["Pain", "Fever"],
       "dosage": "325–650 mg",
       "intervalHours": 4,
       "med_description": "Pain reliever and fever reducer."
     },
     {
-      "name": "Loratadine",
+      "name": "Claritin",
+      "ingredient": ["Loratadine"],
+      "type": ["Allergy"],
       "dosage": "10 mg",
       "intervalHours": 24,
       "med_description": "Antihistamine used to treat allergy symptoms."
     },
     {
-      "name": "Cetirizine",
+      "name": "Zyrtec",
+      "ingredient": ["Cetirizine"],
+      "type": ["Allergy"],
       "dosage": "10 mg",
       "intervalHours": 24,
       "med_description": "Allergy medication that relieves sneezing, runny nose, and itching."
     },
     {
-      "name": "Diphenhydramine",
+      "name": "Benadryl",
+      "ingredient": ["Diphenhydramine"],
+      "type": ["Allergy", "Sleep"],
       "dosage": "25–50 mg",
       "intervalHours": 6,
       "med_description": "Used for allergies and sometimes as a sleep aid."
     },
     {
-      "name": "Omeprazole",
+      "name": "Prilosec",
+      "ingredient": ["Omeprazole"],
+      "type": ["Digestive"],
       "dosage": "20 mg",
       "intervalHours": 24,
       "med_description": "Reduces stomach acid and treats frequent heartburn."
     },
     {
-      "name": "Famotidine",
+      "name": "Pepcid",
+      "ingredient": ["Famotidine"],
+      "type": ["Digestive"],
       "dosage": "10–20 mg",
       "intervalHours": 12,
       "med_description": "Reduces stomach acid and helps relieve heartburn."
     },
     {
-      "name": "Loperamide",
+      "name": "Imodium",
+      "ingredient": ["Loperamide"],
+      "type": ["Digestive"],
       "dosage": "4 mg initial, then 2 mg",
       "intervalHours": 4,
       "med_description": "Used to treat diarrhea."
     },
     {
       "name": "NyQuil Cold & Flu Liquid",
+      "ingredient": ["Acetaminophen", "Dextromethorphan", "Doxylamine Succinate"],
+      "type": ["Cold","Flu"],
       "dosage": "30 mL",
       "intervalHours": 6,
       "med_description": "Multi-symptom nighttime cold and flu relief including fever, cough, and sore throat."
     },
     {
       "name": "Mucinex Fast-Max Cold & Flu",
+      "ingredient": ["Acetaminophen", "Dextromethorphan", "Guaifenesin", "Phenylephrine"],
+      "type": ["Cold","Flu"],
       "dosage": "20 mL",
       "intervalHours": 4,
       "med_description": "Multi-symptom cold and flu relief including cough, congestion, fever, and sore throat."
+    },
+    {
+      "name": "Kirkland Signature Daily Multivitamin",
+      "ingredient": ["Vitamin A", "Vitamin C", "Vitamin D3", "Vitamin E", "B Vitamins", "Zinc", "Magnesium"],
+      "type": ["Vitamin"],
+      "dosage": "1 tablet",
+      "intervalHours": 24,
+      "med_description": "Daily multivitamin supporting overall nutritional needs."
+    },
+    {
+      "name": "Centrum Adult Multivitamin",
+      "ingredient": ["Vitamin A", "Vitamin C", "Vitamin D3", "Vitamin E", "B Vitamins", "Zinc"],
+      "type": ["Vitamin"],
+      "dosage": "1 tablet",
+      "intervalHours": 24,
+      "med_description": "General multivitamin supporting overall nutritional balance."
     }
 ]
