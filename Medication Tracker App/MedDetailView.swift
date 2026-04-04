@@ -35,37 +35,51 @@ struct MedDetailView: View {
         []
     }
         
-        private var dosage: String {
-            userMedication?.dosage ??
-            staticMedication?.dosage ??
-            activeMedication?.dosage ??
-            "Unknown Dosage"
-        }
-        
-        private var intervalHours: Int {
-            userMedication?.intervalHours ??
-            staticMedication?.intervalHours ??
-            activeMedication?.intervalHours ??
-            0
-        }
-        
-        private var med_description: String {
-            userMedication?.med_description ??
-            staticMedication?.med_description ??
-            activeMedication?.med_description ??
-            "No description available."
-        }
-        
+    private var dosage: String {
+        userMedication?.dosage ??
+        staticMedication?.dosage ??
+        activeMedication?.dosage ??
+        "Unknown Dosage"
+    }
+    
+    private var intervalHours: Int {
+        userMedication?.intervalHours ??
+        staticMedication?.intervalHours ??
+        activeMedication?.intervalHours ??
+        0
+    }
+
+    private var maxDose: Int {
+        userMedication?.maxDose ??
+        staticMedication?.maxDose ??
+        activeMedication?.maxDose ??
+        0
+    }
+    
+    private var maxUnit: Int {
+        userMedication?.maxUnit ??
+        staticMedication?.maxUnit ??
+        activeMedication?.maxUnit ??
+        0
+    }
+    
+    private var med_description: String {
+        userMedication?.med_description ??
+        staticMedication?.med_description ??
+        activeMedication?.med_description ??
+        "No description available."
+    }
+    
     // Static meds do not have nextDose
-        private var nextDose: Date? {
-            userMedication?.nextDose ??
-            activeMedication?.nextDose
-        }
+    private var nextDose: Date? {
+        userMedication?.nextDose ??
+        activeMedication?.nextDose
+    }
     
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .center, spacing: 20) {
+                VStack(alignment: .center, spacing: 8) {
                     Text(name)
                         .appFont(weight: .bold)
                         .font(.largeTitle)
@@ -80,35 +94,73 @@ struct MedDetailView: View {
                                 .cornerRadius(8)
                         }
                     }
-                }
+                }.frame(maxWidth: .infinity)
+                .padding(.horizontal)
                 
                 Divider()
                 
-                VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    VStack(alignment: .center, spacing: 4) {
+                        Text("Dosage")
+                            .appFont(weight: .semibold)
+                            .foregroundColor(.secondary)
+                        Text(dosage)
+                            .appFont()
+                    }.frame(maxWidth: .infinity)
+                    VStack(alignment:.center, spacing: 4) {
+                        if maxUnit > 0 {
+                            Text("Unit Limit")
+                                .appFont(weight: .semibold)
+                                .foregroundColor(.secondary)
+                            Text("\(maxUnit) Per Day")
+                        }
+                    }.frame(maxWidth: .infinity)
+                }.padding(.horizontal)
+
+                HStack {
+                    VStack(alignment: .center,spacing: 4) {
+                        Text("Frequency")
+                            .appFont(weight: .semibold)
+                            .foregroundColor(.secondary)
+                        Text("Every \(intervalHours) hours")
+                            .appFont()
+                    }.frame(maxWidth: .infinity)
+                    VStack(alignment: .center, spacing: 4) {
+                        if maxDose > 0 {
+                            Text("Dose Limit")
+                                .appFont(weight: .semibold)
+                                .foregroundColor(.secondary)
+                            Text("\(maxDose) Doses Per Day")
+                                .appFont()
+                        }
+                    }.frame(maxWidth: .infinity)
+                }.padding(.horizontal)
+                
+                Divider()
+                
+                VStack(alignment: .center, spacing: 4) {
                     Text("Active Ingredients")
                         .appFont(weight: .semibold)
                         .foregroundColor(.secondary)
                     Text(ingredient.joined(separator: ", "))
                         .appFont()
                 }
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal)
                 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Dosage")
+                VStack(alignment: .center, spacing: 4) {
+                    Text("Description")
                         .appFont(weight: .semibold)
                         .foregroundColor(.secondary)
-                    Text(dosage)
+                    Text(med_description)
                         .appFont()
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Frequency")
-                        .appFont(weight: .semibold)
-                        .foregroundColor(.secondary)
-                    Text("Every \(intervalHours) hours")
-                        .appFont()
+                        .multilineTextAlignment(.center)
+                        .padding()
                 }
                 
-                // only for active and user meds
+                Divider()
+                
+                // only for active meds
                 if let next = nextDose {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Next Dose")
@@ -120,23 +172,11 @@ struct MedDetailView: View {
                     }
                 }
                 
-                Divider()
-                
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Description")
-                        .appFont(weight: .semibold)
-                        .foregroundColor(.secondary)
-                    Text(med_description)
-                        .appFont()
-                        .multilineTextAlignment(.center)
-                        .padding()
-                }
-                
                 Spacer()
             }
             .padding()
         }
-        .navigationTitle(name)
+        .navigationTitle("Medication Details")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -151,6 +191,8 @@ struct MedDetailView: View {
                 type: ["Pain", "Fever"],
                 dosage: "500–1000 mg",
                 intervalHours: 4,
+                maxDose: 6,
+                maxUnit: 3000,
                 med_description: "Used for pain and fever relief. Do not exceed 3000 mg per day."
             )
         )
@@ -164,10 +206,12 @@ struct MedDetailView: View {
         MedDetailView(
             activeMedication: ActiveMedication(
                 name: "Tester",
-                ingredient: ["Ibuprofen"],
-                type: ["Pain", "Fever"],
+                ingredient: ["Ibuprofen", "Paracetamol", "Diclofenac"],
+                type: ["Pain", "Fever", "Sadness"],
                 dosage: "200–400 mg",
                 intervalHours: 6,
+                maxDose: 4,
+                maxUnit: 3000,
                 med_description: "Used for pain, inflammation, and fever.",
                 nextDose: Date().addingTimeInterval(3600 * 6)
             )
