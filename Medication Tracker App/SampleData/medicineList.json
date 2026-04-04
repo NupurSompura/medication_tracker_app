@@ -5,14 +5,18 @@
       "type": ["Pain", "Fever"],
       "dosage": "500–1000 mg",
       "intervalHours": 4,
+      "maxDose": 6,
+      "maxUnit": 3000,
       "med_description": "Used for pain and fever relief. Do not exceed 3000 mg per day."
     },
     {
       "name": "Advil",
       "ingredient": ["Ibuprofen"],
-      "type": ["Pain", "Fever"],
+      "type": ["Pain", "Fever", "Inflammation"],
       "dosage": "200–400 mg",
       "intervalHours": 6,
+      "maxDose": 4,
+      "maxUnit": 1200,
       "med_description": "Used for pain, inflammation, and fever."
     },
     {
@@ -21,6 +25,8 @@
       "type": ["Pain", "Fever"],
       "dosage": "220 mg",
       "intervalHours": 8,
+      "maxDose": 3,
+      "maxUnit": 660,
       "med_description": "Long-lasting pain reliever for inflammation and joint pain."
     },
     {
@@ -29,6 +35,8 @@
       "type": ["Pain", "Fever"],
       "dosage": "325–650 mg",
       "intervalHours": 4,
+      "maxDose": 6,
+      "maxUnit": 3000,
       "med_description": "Pain reliever and fever reducer."
     },
     {
@@ -37,6 +45,8 @@
       "type": ["Allergy"],
       "dosage": "10 mg",
       "intervalHours": 24,
+      "maxDose": 1,
+      "maxUnit": 10,
       "med_description": "Antihistamine used to treat allergy symptoms."
     },
     {
@@ -45,6 +55,8 @@
       "type": ["Allergy"],
       "dosage": "10 mg",
       "intervalHours": 24,
+      "maxDose": 1,
+      "maxUnit": 10,
       "med_description": "Allergy medication that relieves sneezing, runny nose, and itching."
     },
     {
@@ -53,6 +65,8 @@
       "type": ["Allergy", "Sleep"],
       "dosage": "25–50 mg",
       "intervalHours": 6,
+      "maxDose": 4,
+      "maxUnit": 200,
       "med_description": "Used for allergies and sometimes as a sleep aid."
     },
     {
@@ -61,6 +75,8 @@
       "type": ["Digestive"],
       "dosage": "20 mg",
       "intervalHours": 24,
+      "maxDose": 1,
+      "maxUnit": 20,
       "med_description": "Reduces stomach acid and treats frequent heartburn."
     },
     {
@@ -69,6 +85,8 @@
       "type": ["Digestive"],
       "dosage": "10–20 mg",
       "intervalHours": 12,
+      "maxDose": 2,
+      "maxUnit": 40,
       "med_description": "Reduces stomach acid and helps relieve heartburn."
     },
     {
@@ -77,6 +95,8 @@
       "type": ["Digestive"],
       "dosage": "4 mg initial, then 2 mg",
       "intervalHours": 4,
+      "maxDose": 4,
+      "maxUnit": 8,
       "med_description": "Used to treat diarrhea."
     },
     {
@@ -85,6 +105,8 @@
       "type": ["Cold","Flu"],
       "dosage": "30 mL",
       "intervalHours": 6,
+      "maxDose": 4,
+      "maxUnit": 120,
       "med_description": "Multi-symptom nighttime cold and flu relief including fever, cough, and sore throat."
     },
     {
@@ -93,6 +115,8 @@
       "type": ["Cold","Flu"],
       "dosage": "20 mL",
       "intervalHours": 4,
+      "maxDose": 6,
+      "maxUnit": 120,
       "med_description": "Multi-symptom cold and flu relief including cough, congestion, fever, and sore throat."
     },
     {
@@ -101,6 +125,8 @@
       "type": ["Vitamin"],
       "dosage": "1 tablet",
       "intervalHours": 24,
+      "maxDose": 1,
+      "maxUnit": 0,
       "med_description": "Daily multivitamin supporting overall nutritional needs."
     },
     {
@@ -109,6 +135,8 @@
       "type": ["Vitamin"],
       "dosage": "1 tablet",
       "intervalHours": 24,
+      "maxDose": 1,
+      "maxUnit": 0,
       "med_description": "General multivitamin supporting overall nutritional balance."
     }
 ]

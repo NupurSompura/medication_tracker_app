@@ -12,16 +12,25 @@ struct MedListView: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject var fontManager: FontManager
     
+    // for search bar
     @State private var searchText = ""
     @State private var staticMeds: [StaticMedication] = []
     
+    // feedback for button pressing (ex. Add, Delete, Remove)
     @State private var toastMessage: String = ""
     @State private var isToastVisible: Bool = false
     
+    // confirmation for Delete and Remove
     @State private var medToRemove: String? = nil
     @State private var showRemoveAlert: Bool = false
     @State private var userMedToDelete: UserMedication? = nil
     @State private var showDeleteAlert: Bool = false
+    
+    // for adding a medication to Active Meds and Scheduling
+    @State private var showFirstDoseSheet: Bool = false
+    @State private var pendingStaticMed: StaticMedication? = nil
+    @State private var pendingUserMed: UserMedication? = nil
+    @State private var firstDoseDate: Date = Date()
     
     // SwiftData query for user-created and active medications
     @Query private var userMeds: [UserMedication]
@@ -47,6 +56,10 @@ struct MedListView: View {
         }
     }
     
+    private func isActive (_ name: String) -> Bool {
+        activeMeds.contains { $0.name == name }
+    }
+    
     var body: some View {
         NavigationView{
             ZStack {
@@ -63,30 +76,19 @@ struct MedListView: View {
                         // list of user created medications
                         Section("Your Medications") {
                             ForEach(filteredUserMeds) { med in
-                                HStack {
-                                    NavigationLink(destination: MedDetailView(userMedication: med)) {
-                                        Text(med.name)
-                                            .appFont()
-                                            .foregroundColor(.blue)
+                                UserMedRow(
+                                    med: med,
+                                    isActive: isActive(med.name),
+                                    onAdd: {
+                                        pendingUserMed = med
+                                        firstDoseDate = Date()
+                                        showFirstDoseSheet = true
+                                    },
+                                    onRemove: {
+                                        medToRemove = med.name
+                                        showRemoveAlert = true
                                     }
-                                    Spacer()
-                                    
-                                    let isActive = activeMeds.contains { $0.name == med.name }
-                                    
-                                    Button(isActive ? "Remove" : "Add") {
-                                        if isActive {
-                                            medToRemove = med.name
-                                            showRemoveAlert = true
-                                        } else {
-                                            addUserMedToActive(med)
-                                            showToastMessage("Added \(med.name)")
-                                            
-                                        }
-                                    }
-                                    .buttonStyle(.bordered)
-                                    .foregroundColor(isActive ? .red : .primary)
-                                    .appFont(weight: .semibold)
-                                }
+                                )
                             }
                             .onDelete { offsets in
                                 if let index = offsets.first {
@@ -99,31 +101,19 @@ struct MedListView: View {
                         // list of hard-coded medications
                         Section("Medications") {
                             ForEach(filteredStaticMeds) { med in
-                                HStack {
-                                    NavigationLink {
-                                        MedDetailView(staticMedication: med)
-                                    } label: {
-                                        Text(med.name)
-                                            .appFont()
-                                            .foregroundColor(.blue)
+                                StaticMedRow(
+                                    med: med,
+                                    isActive: isActive(med.name),
+                                    onAdd: {
+                                        pendingStaticMed = med
+                                        firstDoseDate = Date()
+                                        showFirstDoseSheet = true
+                                    },
+                                    onRemove: {
+                                        medToRemove = med.name
+                                        showRemoveAlert = true
                                     }
-                                    
-                                    Spacer()
-                                    
-                                    let isActive = activeMeds.contains { $0.name == med.name }
-                                    Button(isActive ? "Remove" : "Add") {
-                                        if isActive {
-                                            medToRemove = med.name
-                                            showRemoveAlert = true
-                                        } else {
-                                            addStaticMedToActive(med)
-                                            showToastMessage("Added \(med.name)")
-                                        }
-                                    }
-                                    .buttonStyle(.bordered)
-                                    .foregroundColor(isActive ? .red : .primary)
-                                    .appFont(weight: .semibold)
-                                }
+                                )
                             }
                         }
                     }
@@ -175,7 +165,8 @@ struct MedListView: View {
                     medToRemove = nil
                 }
             } message: {
-                Text("Are you sure you ant to remove \(medToRemove ?? "this medication") from your Active Medications?")
+                let medName = medToRemove ?? "this medication"
+                Text("Are you sure you want to remove \(medName) from your Active Medications?")
             }
             .alert("Delete Medication", isPresented: $showDeleteAlert) {
                 Button("Delete", role: .destructive) {
@@ -191,7 +182,36 @@ struct MedListView: View {
             } message: {
                 Text("Are you sure you want to delete \(userMedToDelete?.name ?? "this medication")? It will be permanently deleted.")
             }
+            .sheet(isPresented: $showFirstDoseSheet) {
+                FirstDoseSheet (
+                    medName: pendingStaticMed?.name ?? pendingUserMed?.name ?? "Medication",
+                    intervalHours: pendingStaticMed?.intervalHours ?? pendingUserMed?.intervalHours ?? 4,
+                    maxDose: pendingStaticMed?.maxDose ?? pendingUserMed?.maxDose ?? 0,
+                    firstDoseDate: $firstDoseDate,
+                    onConfirm: confirmFirstDose,
+                    onCancel: cancelFirstDose
+                )
+            }
         }
+    }
+    
+    private func confirmFirstDose() {
+        if let med = pendingStaticMed {
+            addStaticMedToActive(med, firstDose: firstDoseDate)
+            showToastMessage("Added \(med.name)")
+            pendingStaticMed = nil
+        } else if let med = pendingUserMed {
+            addUserMedToActive(med, firstDose: firstDoseDate)
+            showToastMessage("Added \(med.name)")
+            pendingUserMed = nil
+        }
+        showFirstDoseSheet = false
+    }
+    
+    private func cancelFirstDose() {
+        pendingStaticMed = nil
+        pendingUserMed = nil
+        showFirstDoseSheet = false
     }
     
     private func showToastMessage (_ message: String) {
@@ -219,32 +239,85 @@ struct MedListView: View {
         }
     }
     
-    private func addUserMedToActive(_ med: UserMedication) {
+    private func addUserMedToActive(_ med: UserMedication, firstDose: Date) {
         let active = ActiveMedication(
             name: med.name,
             ingredient: med.ingredient,
             type: med.type,
             dosage: med.dosage,
             intervalHours: med.intervalHours,
+            maxDose: med.maxDose,
+            maxUnit: med.maxUnit,
             med_description: med.med_description,
-            nextDose: Date().addingTimeInterval(Double(med.intervalHours) * 3600)
+            nextDose: firstDose
         )
         context.insert(active)
     }
     
-    private func addStaticMedToActive(_ med: StaticMedication) {
+    private func addStaticMedToActive(_ med: StaticMedication, firstDose: Date) {
         let newMed = ActiveMedication(
             name: med.name,
             ingredient: med.ingredient,
             type: med.type,
             dosage: med.dosage,
             intervalHours: med.intervalHours,
+            maxDose: med.maxDose,
+            maxUnit: med.maxUnit,
             med_description: med.med_description,
-            nextDose: Date().addingTimeInterval(Double(med.intervalHours) * 3600)
+            nextDose: firstDose
         )
         context.insert(newMed)
     }
 }
+
+struct UserMedRow: View {
+    let med: UserMedication
+    let isActive: Bool
+    let onAdd: () -> Void
+    let onRemove: () -> Void
+    
+    var body: some View {
+        HStack {
+            NavigationLink(destination: MedDetailView(userMedication: med)) {
+                Text(med.name)
+                    .appFont()
+                    .foregroundColor(.blue)
+            }
+            Spacer()
+            Button(isActive ? "Remove" : "Add") {
+                if isActive { onRemove() } else { onAdd() }
+            }
+            .buttonStyle(.bordered)
+            .foregroundColor(isActive ? .red : .primary)
+            .appFont(weight: .semibold)
+        }
+    }
+}
+
+struct StaticMedRow: View {
+    let med: StaticMedication
+    let isActive: Bool
+    let onAdd: () -> Void
+    let onRemove: () -> Void
+    
+    var body: some View {
+        HStack {
+            NavigationLink(destination: MedDetailView(staticMedication: med)) {
+                Text(med.name)
+                    .appFont()
+                    .foregroundColor(.blue)
+            }
+            Spacer()
+            Button(isActive ? "Remove" : "Add") {
+                if isActive { onRemove() } else { onAdd() }
+            }
+            .buttonStyle(.bordered)
+            .foregroundColor(isActive ? .red : .primary)
+            .appFont(weight: .semibold)
+        }
+    }
+}
+
 
 #Preview {
     MedListView()

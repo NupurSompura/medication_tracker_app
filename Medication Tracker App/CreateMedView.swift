@@ -14,14 +14,25 @@ struct CreateMedView: View {
     @EnvironmentObject var fontManager: FontManager
         
     @State private var name = ""
+    
+    // separated int and unit of dosage
+    @State private var dosageAmount: Int = 0
+    @State private var dosageUnit: String = "mg"
+    let unitOptions: [String] = ["mg", "mL", "g", "tablet(s)", "capsule(s)", "drop(s)"]
+    
     @State private var ingredientInput = ""
     @State private var ingredients: [String] = []
+    
     @State private var selectedTypes: Set<String> = []
     @State private var otherTypes: [String] = []
     @State private var otherTypeInput = ""
-    @State private var dosage = ""
+    
     @State private var intervalHours = 8
     @State private var description = ""
+    
+    @State private var maxDose: Int = 0
+    @State private var maxUnit: Int = 0
+    @State private var noLimit: Bool = false
     
     let typeOptions = ["Pain", "Fever", "Cold", "Flu", "Allergy", "Sleep", "Digestive", "Vitamin", "Other"]
     
@@ -37,7 +48,17 @@ struct CreateMedView: View {
                 Section(header: Text("Medication Details").appFont(weight: .semibold)) {
                     TextField("Name", text: $name).appFont()
                     
-                    TextField("Dosage (e.g. 200mg)", text: $dosage).appFont()
+                    HStack {
+                        TextField("Amount", value: $dosageAmount, formatter: NumberFormatter())
+                            .keyboardType(.numberPad)
+                            .appFont()
+                        Picker("Unit", selection: $dosageUnit) {
+                            ForEach(unitOptions, id: \.self) { unit in
+                                Text(unit).tag(unit)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    }
                     
                     Stepper("Every \(intervalHours) hours",
                             value: $intervalHours,
@@ -45,6 +66,27 @@ struct CreateMedView: View {
                     
                     TextField("Description (optional)", text: $description).appFont()
                 }
+                
+                Section(header: Text("Daily Limit")) {
+                    Toggle("No Daily Limit", isOn: $noLimit)
+                        .appFont()
+                    
+                    if !noLimit {
+                            Button("Calculate Daily Limit") {
+                                if dosageAmount > 0 && intervalHours > 0 {
+                                    maxDose = 24 / intervalHours
+                                    maxUnit = maxDose * dosageAmount
+                                }
+                            }
+                            .appFont(weight: .semibold)
+                            .buttonStyle(.borderedProminent)
+                        Stepper("Max doses per day: \(maxDose)", value: $maxDose, in: 0...24)
+                            .appFont()
+                        Stepper("Max unit dose: \(maxUnit)", value: $maxUnit, in: 0...10000)
+                            .appFont()
+                    }
+                }
+                
                 Section(header: Text("Active Ingredients").appFont(weight: .semibold)) {
                     HStack {
                         TextField("Add ingredients (e.g. Ibuprofen", text: $ingredientInput).appFont()
@@ -137,7 +179,7 @@ struct CreateMedView: View {
                                 Button {
                                     otherTypes.removeAll { $0 == custom }
                                 } label: {
-                                    Image(systemName: "xmark.circle")
+                                    Image(systemName: "trash")
                                         .foregroundColor(.red)
                                 }
                                 .buttonStyle(.plain)
@@ -151,19 +193,35 @@ struct CreateMedView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        print("Before Save")
+                        let dosageString = "\(dosageAmount) \(dosageUnit)"
+                        print("dosageString \(dosageString)")
+                        
                         let newMed = UserMedication(
                             name: name,
                             ingredient: ingredients,
                             type: finalTypes,
-                            dosage: dosage,
+                            dosage: dosageString,
                             intervalHours: intervalHours,
+                            maxDose: noLimit ? 0 : maxDose,
+                            maxUnit: noLimit ? 0 : maxUnit,
                             med_description: description,
                             nextDose: nil,
                         )
                         context.insert(newMed)
+                        
+                        do {
+                            try context.save()
+                            print("✅ Saved: \(newMed.name)")
+                        } catch {
+                            print("❌ Save failed: \(error)")
+                        }
+                            
+                            dismiss()
+                        
                         dismiss()
                     }
-                    .disabled(name.isEmpty || dosage.isEmpty)
+                    .disabled(name.isEmpty || dosageAmount == 0)
                     .appFont(weight: .bold)
                 }
                 

@@ -15,6 +15,8 @@ struct StaticMedication: Codable, Identifiable {
     var type: [String] = []
     var dosage: String
     var intervalHours: Int
+    var maxDose: Int
+    var maxUnit: Int
     var med_description: String
     
     enum CodingKeys: String, CodingKey {
@@ -23,6 +25,8 @@ struct StaticMedication: Codable, Identifiable {
         case type
         case dosage
         case intervalHours
+        case maxDose
+        case maxUnit
         case med_description
     }
 }
@@ -35,6 +39,8 @@ class UserMedication {
     var type: [String] = []
     var dosage: String
     var intervalHours: Int
+    var maxDose: Int
+    var maxUnit: Int
     var med_description: String
     var nextDose: Date?
     
@@ -45,6 +51,8 @@ class UserMedication {
         type: [String] = [],
         dosage: String,
         intervalHours: Int,
+        maxDose: Int = 0,
+        maxUnit: Int = 0,
         med_description: String,
         nextDose: Date? = nil,
     ) {
@@ -54,6 +62,8 @@ class UserMedication {
         self.type = type
         self.dosage = dosage
         self.intervalHours = intervalHours
+        self.maxDose = maxDose
+        self.maxUnit = maxUnit
         self.med_description = med_description
         self.nextDose = nextDose
     }
@@ -67,7 +77,12 @@ class ActiveMedication {
     var type: [String] = []
     var dosage: String
     var intervalHours: Int
+    var maxDose: Int
+    var maxUnit: Int
     var med_description: String
+    var scheduleDays: [Int] = []
+    var scheduleTimes: [Date] = []
+    var frequency: String = "custom"
     var nextDose: Date?
     
     init(
@@ -77,7 +92,12 @@ class ActiveMedication {
         type: [String] = [],
         dosage: String,
         intervalHours: Int,
+        maxDose: Int = 0,
+        maxUnit: Int = 0,
         med_description: String,
+        scheduleDays: [Int] = [],
+        scheduleTimes: [Date] = [],
+        frequency: String = "custom",
         nextDose: Date? = nil,
     ) {
         self.id = id
@@ -86,7 +106,12 @@ class ActiveMedication {
         self.type = type
         self.dosage = dosage
         self.intervalHours = intervalHours
+        self.maxDose = maxDose
+        self.maxUnit = maxUnit
         self.med_description = med_description
+        self.scheduleDays = scheduleDays
+        self.scheduleTimes = scheduleTimes
+        self.frequency = frequency
         self.nextDose = nextDose
     }
 }
