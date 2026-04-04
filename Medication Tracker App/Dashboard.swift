@@ -60,11 +60,8 @@ struct Dashboard: View {
                         }
                     }
                 }
+
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Medication Due Soon")
-                        .appFont(weight: .semibold)
-                        .foregroundColor(.secondary)
-                    
                     // message if no medications are due
                     if dueSoon.isEmpty && overdue.isEmpty {
                         VStack(spacing: 8) {
@@ -85,12 +82,18 @@ struct Dashboard: View {
                             .appFont()
                             .foregroundColor(.secondary)
                     } else {
-                        ForEach(dueSoon) { med in
-                            NavigationLink(destination: MedDetailView(activeMedication: med)) {
-                                DashboardCard(activeMed: med)
+                        if !dueSoon.isEmpty {
+                            Text("Medication Due Soon")
+                                .appFont(weight: .semibold)
+                                .foregroundColor(.secondary)
+                            ForEach(dueSoon) { med in
+                                NavigationLink(destination: MedDetailView(activeMedication: med)) {
+                                    DashboardCard(activeMed: med)
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
+                        
                     }
                 }
                 if !activeMeds.isEmpty {
