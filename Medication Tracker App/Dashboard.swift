@@ -138,27 +138,6 @@ struct DashboardCard: View {
                 .appFont()
                 .foregroundColor(.secondary)
             
-//            if !activeMed.scheduleDays.isEmpty {
-//                Text(frequencyLabel(for: activeMed.scheduleDays))
-//                    .appFont()
-//                    .foregroundColor(.secondary)
-//                    .font(.caption)
-//            }
-//            
-//            if !activeMed.scheduleTimes.isEmpty {
-//                HStack(spacing: 8) {
-//                    ForEach(activeMed.scheduleTimes.sorted(), id: \.self) { time in
-//                        Text(time.formatted(date: .omitted, time: .shortened))
-//                            .appFont()
-//                            .font(.caption)
-//                            .padding(.horizontal, 8)
-//                            .padding(.vertical, 3)
-//                            .background(color.opacity(0.10))
-//                            .cornerRadius(6)
-//                    }
-//                }
-//            }
-            
             if let next = activeMed.nextDose {
                 let now = Date()
                 let calendar = Calendar.current

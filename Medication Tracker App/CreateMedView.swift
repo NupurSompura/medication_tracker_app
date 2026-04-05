@@ -30,8 +30,6 @@ struct CreateMedView: View {
     @State private var intervalHours = 8
     @State private var description = ""
     
-//    @State private var maxDose: Int = 0
-//    @State private var maxUnit: Int = 0
     @State private var hasLimit: Bool = false
     
     let typeOptions = ["Pain", "Fever", "Cold", "Flu", "Allergy", "Sleep", "Digestive", "Vitamin", "Other"]
@@ -81,54 +79,13 @@ struct CreateMedView: View {
                     TextField("Description (optional)", text: $description).appFont()
                 }
                 
-//                if dosageAmount > 0 {
                 Section(
                     header: Text("Daily Limit").appFont(weight: .semibold),
                     footer: Text("This daily limit will restrict the number of doses you can schedule in a day.").appFont()
                 ) {
                         Toggle("Daily Limit", isOn: $hasLimit)
                             .appFont()
-                        
-//                        if !noLimit {
-//                            HStack {
-//                                Text("Max doses per day")
-//                                    .appFont()
-//                                Spacer()
-//                                Text("\(calculatedMaxDose)")
-//                                    .appFont(weight: .semibold)
-//                                    .foregroundColor(.secondary)
-//                            }
-//                            HStack {
-//                                Text("Max \(dosageUnit) per day")
-//                                    .appFont()
-//                                Spacer()
-//                                Text("\(calculatedMaxUnit) \(dosageUnit)")
-//                                    .appFont(weight: .semibold)
-//                                    .foregroundColor(.secondary)
-//                            }
-//                        }
-                    }
-//                }
-                
-//                Section(header: Text("Daily Limit")) {
-//                    Toggle("No Daily Limit", isOn: $noLimit)
-//                        .appFont()
-//                    
-//                    if !noLimit {
-//                            Button("Calculate Daily Limit") {
-//                                if dosageAmount > 0 && intervalHours > 0 {
-//                                    maxDose = 24 / intervalHours
-//                                    maxUnit = maxDose * dosageAmount
-//                                }
-//                            }
-//                            .appFont(weight: .semibold)
-//                            .buttonStyle(.borderedProminent)
-//                        Stepper("Max doses per day: \(maxDose)", value: $maxDose, in: 0...24)
-//                            .appFont()
-//                        Stepper("Max unit dose: \(maxUnit)", value: $maxUnit, in: 0...10000)
-//                            .appFont()
-//                    }
-//                }
+                }
                 
                 Section(header: Text("Active Ingredients").appFont(weight: .semibold)) {
                     HStack {
@@ -255,9 +212,9 @@ struct CreateMedView: View {
                         
                         do {
                             try context.save()
-                            print("✅ Saved: \(newMed.name)")
+                            print("Saved: \(newMed.name)")
                         } catch {
-                            print("❌ Save failed: \(error)")
+                            print("Save failed: \(error)")
                         }
                             
                             dismiss()
