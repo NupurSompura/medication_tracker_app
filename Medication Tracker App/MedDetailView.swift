@@ -63,6 +63,14 @@ struct MedDetailView: View {
         0
     }
     
+    private var scheduleDays: [Int] {
+        activeMedication?.scheduleDays ?? []
+    }
+
+    private var scheduleTimes: [Date] {
+        activeMedication?.scheduleTimes ?? []
+    }
+    
     private var med_description: String {
         userMedication?.med_description ??
         staticMedication?.med_description ??
@@ -107,17 +115,6 @@ struct MedDetailView: View {
                         Text(dosage)
                             .appFont()
                     }.frame(maxWidth: .infinity)
-                    VStack(alignment:.center, spacing: 4) {
-                        if maxUnit > 0 {
-                            Text("Unit Limit")
-                                .appFont(weight: .semibold)
-                                .foregroundColor(.secondary)
-                            Text("\(maxUnit) Per Day")
-                        }
-                    }.frame(maxWidth: .infinity)
-                }.padding(.horizontal)
-
-                HStack {
                     VStack(alignment: .center,spacing: 4) {
                         Text("Frequency")
                             .appFont(weight: .semibold)
@@ -125,6 +122,10 @@ struct MedDetailView: View {
                         Text("Every \(intervalHours) hours")
                             .appFont()
                     }.frame(maxWidth: .infinity)
+                    
+                }.padding(.horizontal)
+
+                HStack {
                     VStack(alignment: .center, spacing: 4) {
                         if maxDose > 0 {
                             Text("Dose Limit")
@@ -132,6 +133,14 @@ struct MedDetailView: View {
                                 .foregroundColor(.secondary)
                             Text("\(maxDose) Doses Per Day")
                                 .appFont()
+                        }
+                    }.frame(maxWidth: .infinity)
+                    VStack(alignment:.center, spacing: 4) {
+                        if maxUnit > 0 {
+                            Text("Unit Limit")
+                                .appFont(weight: .semibold)
+                                .foregroundColor(.secondary)
+                            Text("\(maxUnit) Per Day")
                         }
                     }.frame(maxWidth: .infinity)
                 }.padding(.horizontal)
@@ -159,6 +168,34 @@ struct MedDetailView: View {
                 }
                 
                 Divider()
+                
+                // Schedule
+                if !scheduleDays.isEmpty {
+                    VStack(alignment: .center, spacing: 8) {
+                        Text("Schedule")
+                            .appFont(weight: .semibold)
+                            .foregroundColor(.secondary)
+                        
+                        Text(frequencyLabel(for: scheduleDays))
+                            .appFont(weight: .semibold)
+                            .foregroundColor(.blue)
+                        
+                        if !scheduleTimes.isEmpty {
+                            HStack(spacing: 12) {
+                                ForEach(scheduleTimes.sorted(), id: \.self) { time in
+                                    Text(time.formatted(date: .omitted, time: .shortened))
+                                        .appFont()
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 4)
+                                        .background(Color.blue.opacity(0.15))
+                                        .cornerRadius(8)
+                                }
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal)
+                }
                 
                 // only for active meds
                 if let next = nextDose {
@@ -213,7 +250,31 @@ struct MedDetailView: View {
                 maxDose: 4,
                 maxUnit: 3000,
                 med_description: "Used for pain, inflammation, and fever.",
+                scheduleDays: [0, 1, 2, 3, 4, 5, 6],
+                scheduleTimes: [
+                    Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!,
+                    Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: Date())!,
+                    Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: Date())!
+                ],
                 nextDose: Date().addingTimeInterval(3600 * 6)
+            )
+        )
+        .environmentObject(FontManager())
+    }
+}
+
+#Preview("Static (No Limits) Med") {
+    NavigationStack {
+        MedDetailView(
+            staticMedication: StaticMedication(
+                name: "Tylenol",
+                ingredient: ["Acetaminophen"],
+                type: ["Pain", "Fever"],
+                dosage: "500–1000 mg",
+                intervalHours: 4,
+                maxDose: 0,
+                maxUnit: 0,
+                med_description: "Used for pain and fever relief. Do not exceed 3000 mg per day."
             )
         )
         .environmentObject(FontManager())

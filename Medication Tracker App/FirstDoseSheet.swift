@@ -13,31 +13,13 @@ struct FirstDoseSheet: View {
     let maxDose: Int
     
     @Binding var firstDoseDate: Date
-    let onConfirm: () -> Void
+    let onConfirm: ([Int], [Date]) -> Void
     let onCancel: () -> Void
     
-    @State private var selectedDays: Set<Int> = [0,1,2,3,4,5,6]
+    @State private var selectedDays: Set<Int> = [0, 1, 2, 3, 4, 5, 6]
     @State private var scheduleTimes: [Date] = [Date()]
     
     let days = ["Sun", "Mon", "Wed", "Wed", "Fri", "Sat", "Sun"]
-    
-    // automatically labels the pattern based on selected days
-        var frequencyLabel: String {
-            if selectedDays.count == 7 {
-                return "Every Day"
-            } else if selectedDays.count == 1 {
-                return "Once a Week"
-            } else if selectedDays.sorted() == [0, 2, 4, 6] || selectedDays.sorted() == [1, 3, 5] {
-                return "Every Other Day"
-            } else if selectedDays.sorted() == [1, 2, 3, 4, 5] {
-                return "Weekdays Only"
-            } else if selectedDays.sorted() == [0, 6] {
-                return "Weekends Only"
-            } else {
-                let names = selectedDays.sorted().map { days[$0] }
-                return names.joined(separator: ", ")
-            }
-        }
     
     var intervalWarning: String? {
         guard scheduleTimes.count > 1 else { return nil }
@@ -87,7 +69,7 @@ struct FirstDoseSheet: View {
                 
                 // Frequency Picker
                 Section(header: Text("Schedule Days").appFont(weight: .semibold),
-                        footer: Text(frequencyLabel)
+                        footer: Text(frequencyLabel(for: Array(selectedDays)))
                         .appFont()
                         .foregroundColor(.blue)) {
                             HStack(spacing: 6) {
@@ -196,7 +178,7 @@ struct FirstDoseSheet: View {
                                 firstDoseDate = combined
                             }
                         }
-                        onConfirm()
+                        onConfirm(Array(selectedDays), scheduleTimes)
                     }
                     .appFont(weight: .bold)
                     .disabled(doseLimitWarning != nil || selectedDays.isEmpty)
@@ -218,7 +200,7 @@ struct FirstDoseSheet: View {
         intervalHours: 4,
         maxDose: 6,
         firstDoseDate: .constant(Date()),
-        onConfirm: {},
+        onConfirm: {_, _ in},
         onCancel: {}
     )
     .environmentObject(FontManager())

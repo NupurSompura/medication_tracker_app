@@ -20,20 +20,19 @@ struct Dashboard: View {
     
     // for overdue meds
     var overdue: [ActiveMedication] {
-            let now = Date()
-            return activeMeds.filter { med in
-                if let next = med.nextDose {
-                    return next < now
-                }
-                return false
+        let now = Date()
+        return activeMeds.filter { med in
+            if let next = med.nextDose {
+                return next < now
             }
+            return false
         }
+    }
     
     // filters medications that are due in the next hour
     var dueSoon: [ActiveMedication] {
         let now = Date()
         let oneHourFromNow = now.addingTimeInterval(3600)
-        
         return activeMeds.filter { med in
             if let next = med.nextDose {
                 return next > now && next <= oneHourFromNow
@@ -44,25 +43,9 @@ struct Dashboard: View {
     
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing:24) {
-                // Overdue section
-                if !overdue.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Overdue")
-                            .appFont(weight: .semibold)
-                            .foregroundColor(.secondary)
-                        
-                        ForEach(overdue) { med in
-                            NavigationLink(destination: MedDetailView(activeMedication: med)) {
-                                DashboardCard(activeMed: med)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 12) {
-                    // message if no medications are due
+            ScrollView {
+                VStack(alignment: .leading, spacing:24) {
+                    // if nothing is overdue or due soon (within the hour)
                     if dueSoon.isEmpty && overdue.isEmpty {
                         VStack(spacing: 8) {
                             Image(systemName: "checkmark.circle.fill")
@@ -77,31 +60,56 @@ struct Dashboard: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.top, 40)
-                    } else if overdue.isEmpty {
-                        Text("No medications due within the next hour.")
-                            .appFont()
-                            .foregroundColor(.secondary)
+                        
                     } else {
-                        if !dueSoon.isEmpty {
-                            Text("Medication Due Soon")
-                                .appFont(weight: .semibold)
-                                .foregroundColor(.secondary)
-                            ForEach(dueSoon) { med in
-                                NavigationLink(destination: MedDetailView(activeMedication: med)) {
-                                    DashboardCard(activeMed: med)
+                        // Overdue section
+                        if !overdue.isEmpty {
+                            VStack(alignment: .leading, spacing: 12) {
+                                HStack {
+                                    Image(systemName: "exclamationmark.circle.fill")
+                                        .foregroundColor(.red)
+                                    Text("Overdue")
+                                        .appFont(weight: .semibold)
+                                        .foregroundColor(.red)
                                 }
-                                .buttonStyle(.plain)
+                                ForEach(overdue) { med in
+                                    NavigationLink(destination: MedDetailView(activeMedication: med)) {
+                                        DashboardCard(activeMed: med, color: .red)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
                         }
-                        
+                        // due soon section
+                        if !dueSoon.isEmpty {
+                            VStack(alignment: .leading, spacing: 12) {
+                                HStack {
+                                    Image(systemName: "clock.fill")
+                                        .foregroundColor(.yellow)
+                                    Text("Due Soon")
+                                        .appFont(weight: .semibold)
+                                        .foregroundColor(.secondary)
+                                }
+                                ForEach(dueSoon) { med in
+                                    NavigationLink(destination: MedDetailView(activeMedication: med)) {
+                                        DashboardCard(activeMed: med, color: .yellow)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                        // added schedule summary per medication
+                        if !activeMeds.isEmpty {
+                            Text("\(activeMeds.count) medication\(activeMeds.count == 1 ? "" : "s") active")
+                                .appFont()
+                                .foregroundColor(.green)
+                                .frame(maxWidth: .infinity, alignment: .center)
+                                .padding(.top, 4)
+                        }
                     }
                 }
-                if !activeMeds.isEmpty {
-                    Text("\(activeMeds.count) medication(s) active")
-                        .appFont()
-                        .foregroundColor(.blue).frame(maxWidth: .infinity)
-                        .padding(.top, 40)
-                }
+                .padding(.horizontal)
+                .padding(.top)
             }
             .navigationTitle("Welcome Back!")
             .padding(.horizontal)
@@ -113,10 +121,13 @@ struct Dashboard: View {
     }
 }
 
+
+
 // structure for card of each active medications to show on the dashboard
 struct DashboardCard: View {
     @Environment(\.modelContext) private var context
     @Bindable var activeMed: ActiveMedication
+    let color: Color
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -127,21 +138,44 @@ struct DashboardCard: View {
                 .appFont()
                 .foregroundColor(.secondary)
             
+//            if !activeMed.scheduleDays.isEmpty {
+//                Text(frequencyLabel(for: activeMed.scheduleDays))
+//                    .appFont()
+//                    .foregroundColor(.secondary)
+//                    .font(.caption)
+//            }
+//            
+//            if !activeMed.scheduleTimes.isEmpty {
+//                HStack(spacing: 8) {
+//                    ForEach(activeMed.scheduleTimes.sorted(), id: \.self) { time in
+//                        Text(time.formatted(date: .omitted, time: .shortened))
+//                            .appFont()
+//                            .font(.caption)
+//                            .padding(.horizontal, 8)
+//                            .padding(.vertical, 3)
+//                            .background(color.opacity(0.10))
+//                            .cornerRadius(6)
+//                    }
+//                }
+//            }
+            
             if let next = activeMed.nextDose {
                 let now = Date()
+                let calendar = Calendar.current
+                let isToday = calendar.isDateInToday(next)
                 if next < now {
-                    Text("Overdue since \(next.formatted(date: .omitted, time: .shortened))")
+                    Text("Overdue since \(next.formatted(date: .abbreviated, time: .shortened))")
                         .appFont()
                         .foregroundColor(.red)
-                } else {
+                } else if isToday {
                     Text("Due at \(next.formatted(date: .omitted, time: .shortened))")
+                        .appFont(weight: .light)
+                        .foregroundColor(.blue)
+                } else {
+                    Text("Due \(next.formatted(date: .abbreviated, time: .shortened))")
                         .appFont(weight: .light)
                         .foregroundColor(.secondary)
                 }
-            } else {
-                    Text("Due at unknown")
-                        .appFont(weight: .light)
-                        .foregroundColor(.secondary)
             }
             
             HStack {
@@ -161,13 +195,38 @@ struct DashboardCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity,alignment: .leading)
-        .background(Color.blue.opacity(0.20))
+        .background(color.opacity(0.20))
         .cornerRadius(12)
     }
     
     private func takeMedication() {
-        let interval = Double(activeMed.intervalHours) * 3600
-        activeMed.nextDose = Date().addingTimeInterval(interval)
+        let id = activeMed.id
+        let descriptor = FetchDescriptor<ActiveMedication>(
+            predicate: #Predicate { $0.id == id }
+        )
+        
+        guard let live = try? context.fetch(descriptor).first else {
+            print("Could not find live")
+            return
+        }
+        
+        if !live.scheduleDays.isEmpty && !live.scheduleTimes.isEmpty {
+            live.nextDose = computeNextDose(
+                from: live.nextDose ?? Date(),
+                scheduleDays: live.scheduleDays,
+                scheduleTimes: live.scheduleTimes,
+                skipping: live.nextDose
+            )
+        } else {
+            live.nextDose = Date().addingTimeInterval(Double(live.intervalHours) * 3600)
+        }
+        
+        do {
+            try context.save()
+            print("Next dose: \(live.nextDose?.formatted(date: .abbreviated, time: .shortened) ?? "nil")")
+        } catch {
+            print("Save Failed: \(error)")
+        }
     }
     
     private func deleteActiveMed() {
@@ -185,7 +244,14 @@ struct DashboardCard: View {
             type: ["Pain", "Fever"],
             dosage: "500–1000 mg",
             intervalHours: 4,
+            maxDose: 6,
+            maxUnit: 3000,
             med_description: "Used for pain and fever relief.",
+            scheduleDays: [0, 1, 2, 3, 4, 5, 6],
+            scheduleTimes: [
+                Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!,
+                Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: Date())!
+            ],
             nextDose: Date().addingTimeInterval(-3600)
         )
         
@@ -195,7 +261,13 @@ struct DashboardCard: View {
             type: ["Pain", "Fever"],
             dosage: "200–400 mg",
             intervalHours: 6,
+            maxDose: 4,
+            maxUnit: 1200,
             med_description: "Used for pain, inflammation, and fever.",
+            scheduleDays: [1, 2, 3, 4, 5],
+            scheduleTimes: [
+                Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: Date())!
+            ],
             nextDose: Date().addingTimeInterval(1800)
         )
         

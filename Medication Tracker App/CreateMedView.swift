@@ -16,9 +16,9 @@ struct CreateMedView: View {
     @State private var name = ""
     
     // separated int and unit of dosage
-    @State private var dosageAmount: Int = 0
+    @State private var dosageAmountText: String = ""
     @State private var dosageUnit: String = "mg"
-    let unitOptions: [String] = ["mg", "mL", "g", "tablet(s)", "capsule(s)", "drop(s)"]
+    let unitOptions: [String] = ["mg", "mL", "g", "pill(s)", "drop(s)", "unit(s)"]
     
     @State private var ingredientInput = ""
     @State private var ingredients: [String] = []
@@ -30,9 +30,9 @@ struct CreateMedView: View {
     @State private var intervalHours = 8
     @State private var description = ""
     
-    @State private var maxDose: Int = 0
-    @State private var maxUnit: Int = 0
-    @State private var noLimit: Bool = false
+//    @State private var maxDose: Int = 0
+//    @State private var maxUnit: Int = 0
+    @State private var hasLimit: Bool = false
     
     let typeOptions = ["Pain", "Fever", "Cold", "Flu", "Allergy", "Sleep", "Digestive", "Vitamin", "Other"]
     
@@ -42,6 +42,20 @@ struct CreateMedView: View {
         return types
     }
     
+    var calculatedMaxDose: Int {
+        guard intervalHours > 0 else { return 0 }
+        return 24 / intervalHours
+    }
+    
+    var calculatedMaxUnit: Int {
+        let amount = Int(dosageAmountText) ?? 0
+        return calculatedMaxDose * amount
+    }
+    
+    var dosageAmount: Int {
+        Int(dosageAmountText) ?? 0
+    }
+    
     var body: some View {
         NavigationStack {
             Form {
@@ -49,13 +63,13 @@ struct CreateMedView: View {
                     TextField("Name", text: $name).appFont()
                     
                     HStack {
-                        TextField("Amount", value: $dosageAmount, formatter: NumberFormatter())
+                        TextField("Amount", text: $dosageAmountText)
                             .keyboardType(.numberPad)
                             .appFont()
                         Picker("Unit", selection: $dosageUnit) {
                             ForEach(unitOptions, id: \.self) { unit in
                                 Text(unit).tag(unit)
-                            }
+                            }.appFont()
                         }
                         .pickerStyle(.menu)
                     }
@@ -67,25 +81,54 @@ struct CreateMedView: View {
                     TextField("Description (optional)", text: $description).appFont()
                 }
                 
-                Section(header: Text("Daily Limit")) {
-                    Toggle("No Daily Limit", isOn: $noLimit)
-                        .appFont()
-                    
-                    if !noLimit {
-                            Button("Calculate Daily Limit") {
-                                if dosageAmount > 0 && intervalHours > 0 {
-                                    maxDose = 24 / intervalHours
-                                    maxUnit = maxDose * dosageAmount
-                                }
-                            }
-                            .appFont(weight: .semibold)
-                            .buttonStyle(.borderedProminent)
-                        Stepper("Max doses per day: \(maxDose)", value: $maxDose, in: 0...24)
+//                if dosageAmount > 0 {
+                Section(
+                    header: Text("Daily Limit").appFont(weight: .semibold),
+                    footer: Text("This daily limit will restrict the number of doses you can schedule in a day.").appFont()
+                ) {
+                        Toggle("Daily Limit", isOn: $hasLimit)
                             .appFont()
-                        Stepper("Max unit dose: \(maxUnit)", value: $maxUnit, in: 0...10000)
-                            .appFont()
+                        
+//                        if !noLimit {
+//                            HStack {
+//                                Text("Max doses per day")
+//                                    .appFont()
+//                                Spacer()
+//                                Text("\(calculatedMaxDose)")
+//                                    .appFont(weight: .semibold)
+//                                    .foregroundColor(.secondary)
+//                            }
+//                            HStack {
+//                                Text("Max \(dosageUnit) per day")
+//                                    .appFont()
+//                                Spacer()
+//                                Text("\(calculatedMaxUnit) \(dosageUnit)")
+//                                    .appFont(weight: .semibold)
+//                                    .foregroundColor(.secondary)
+//                            }
+//                        }
                     }
-                }
+//                }
+                
+//                Section(header: Text("Daily Limit")) {
+//                    Toggle("No Daily Limit", isOn: $noLimit)
+//                        .appFont()
+//                    
+//                    if !noLimit {
+//                            Button("Calculate Daily Limit") {
+//                                if dosageAmount > 0 && intervalHours > 0 {
+//                                    maxDose = 24 / intervalHours
+//                                    maxUnit = maxDose * dosageAmount
+//                                }
+//                            }
+//                            .appFont(weight: .semibold)
+//                            .buttonStyle(.borderedProminent)
+//                        Stepper("Max doses per day: \(maxDose)", value: $maxDose, in: 0...24)
+//                            .appFont()
+//                        Stepper("Max unit dose: \(maxUnit)", value: $maxUnit, in: 0...10000)
+//                            .appFont()
+//                    }
+//                }
                 
                 Section(header: Text("Active Ingredients").appFont(weight: .semibold)) {
                     HStack {
@@ -203,8 +246,8 @@ struct CreateMedView: View {
                             type: finalTypes,
                             dosage: dosageString,
                             intervalHours: intervalHours,
-                            maxDose: noLimit ? 0 : maxDose,
-                            maxUnit: noLimit ? 0 : maxUnit,
+                            maxDose: hasLimit ? calculatedMaxDose : 0,
+                            maxUnit: hasLimit ? calculatedMaxUnit : 0,
                             med_description: description,
                             nextDose: nil,
                         )

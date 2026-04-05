@@ -188,20 +188,21 @@ struct MedListView: View {
                     intervalHours: pendingStaticMed?.intervalHours ?? pendingUserMed?.intervalHours ?? 4,
                     maxDose: pendingStaticMed?.maxDose ?? pendingUserMed?.maxDose ?? 0,
                     firstDoseDate: $firstDoseDate,
-                    onConfirm: confirmFirstDose,
+                    onConfirm: {days, times in
+                        confirmFirstDose(days: days, times: times)},
                     onCancel: cancelFirstDose
                 )
             }
         }
     }
     
-    private func confirmFirstDose() {
+    private func confirmFirstDose(days: [Int], times: [Date]) {
         if let med = pendingStaticMed {
-            addStaticMedToActive(med, firstDose: firstDoseDate)
+            addStaticMedToActive(med, scheduleDays: days, scheduleTimes: times)
             showToastMessage("Added \(med.name)")
             pendingStaticMed = nil
         } else if let med = pendingUserMed {
-            addUserMedToActive(med, firstDose: firstDoseDate)
+            addUserMedToActive(med, scheduleDays: days, scheduleTimes: times)
             showToastMessage("Added \(med.name)")
             pendingUserMed = nil
         }
@@ -239,7 +240,8 @@ struct MedListView: View {
         }
     }
     
-    private func addUserMedToActive(_ med: UserMedication, firstDose: Date) {
+    private func addUserMedToActive(_ med: UserMedication, scheduleDays: [Int], scheduleTimes: [Date]) {
+        let nextDose = computeNextDose(from: Date(), scheduleDays: scheduleDays, scheduleTimes: scheduleTimes)
         let active = ActiveMedication(
             name: med.name,
             ingredient: med.ingredient,
@@ -249,12 +251,16 @@ struct MedListView: View {
             maxDose: med.maxDose,
             maxUnit: med.maxUnit,
             med_description: med.med_description,
-            nextDose: firstDose
+            scheduleDays: scheduleDays,
+            scheduleTimes: scheduleTimes,
+            nextDose: nextDose
+            
         )
         context.insert(active)
     }
     
-    private func addStaticMedToActive(_ med: StaticMedication, firstDose: Date) {
+    private func addStaticMedToActive(_ med: StaticMedication, scheduleDays: [Int], scheduleTimes: [Date]) {
+        let nextDose = computeNextDose(from: Date(), scheduleDays: scheduleDays, scheduleTimes: scheduleTimes)
         let newMed = ActiveMedication(
             name: med.name,
             ingredient: med.ingredient,
@@ -264,7 +270,10 @@ struct MedListView: View {
             maxDose: med.maxDose,
             maxUnit: med.maxUnit,
             med_description: med.med_description,
-            nextDose: firstDose
+            scheduleDays: scheduleDays,
+            scheduleTimes: scheduleTimes,
+            nextDose: nextDose
+            
         )
         context.insert(newMed)
     }

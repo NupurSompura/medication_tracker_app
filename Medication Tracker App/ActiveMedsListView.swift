@@ -91,14 +91,46 @@ struct ActiveMedCard: View {
 //                .appFont()
 //                .foregroundColor(.secondary)
             
-            if let next = activeMed.nextDose {
-                Text("Next dose: \(next.formatted(date: .omitted, time: .shortened))")
-                    .appFont(weight: .light)
+            if !activeMed.scheduleDays.isEmpty {
+                Text(frequencyLabel(for: activeMed.scheduleDays))
+                    .appFont()
                     .foregroundColor(.secondary)
-            } else {
-                Text("Next dose: Not scheduled")
+                    .font(.caption)
+            }
+
+            if !activeMed.scheduleTimes.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(activeMed.scheduleTimes.sorted(), id: \.self) { time in
+                        Text(time.formatted(date: .omitted, time: .shortened))
+                            .appFont()
+                            .font(.caption)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(cardColor.opacity(0.50))
+                            .cornerRadius(6)
+                    }
+                }
+            }
+            
+            if let next = activeMed.nextDose {
+                let now = Date()
+                let calendar = Calendar.current
+                let isToday = calendar.isDateInToday(next)
+                
+                if next < now {
+                    Text("Overdue since \(next.formatted(date: .abbreviated, time: .shortened))")
+                        .appFont()
+                        .foregroundColor(.red)
+                } else if isToday {
+                    // same day — just show time
+                    Text("Due at \(next.formatted(date: .omitted, time: .shortened))")
                         .appFont(weight: .light)
                         .foregroundColor(.secondary)
+                } else {
+                    Text("Due \(next.formatted(date: .abbreviated, time: .shortened))")
+                        .appFont(weight: .light)
+                        .foregroundColor(.secondary)
+                }
             }
             
             HStack {
@@ -125,13 +157,32 @@ struct ActiveMedCard: View {
     
     // updates the nextDose for the medication taken
     private func takeMedication() {
-        let interval = Double(activeMed.intervalHours) * 3600
-        activeMed.nextDose = Date().addingTimeInterval(interval)
+        let id = activeMed.id
+        let descriptor = FetchDescriptor<ActiveMedication>(
+            predicate: #Predicate { $0.id == id }
+        )
+        
+        guard let live = try? context.fetch(descriptor).first else {
+            print("Could not find live")
+            return
+        }
+        
+        if !live.scheduleDays.isEmpty && !live.scheduleTimes.isEmpty {
+            live.nextDose = computeNextDose(
+                from: live.nextDose ?? Date(),
+                scheduleDays: live.scheduleDays,
+                scheduleTimes: live.scheduleTimes,
+                skipping: live.nextDose
+            )
+        } else {
+            live.nextDose = Date().addingTimeInterval(Double(live.intervalHours) * 3600)
+        }
         
         do {
             try context.save()
+            print("Next dose: \(live.nextDose?.formatted(date: .abbreviated, time: .shortened) ?? "nil")")
         } catch {
-            print("Save failed: \(error)")
+            print("Save Failed: \(error)")
         }
     }
     
@@ -151,7 +202,13 @@ struct ActiveMedCard: View {
             type: ["Pain", "Fever"],
             dosage: "500–1000 mg",
             intervalHours: 4,
+            maxDose: 4,
+            maxUnit: 1200,
             med_description: "Used for pain and fever relief.",
+            scheduleDays: [1, 2, 3, 4, 5],
+            scheduleTimes: [
+            Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: Date())!
+            ],
             nextDose: Date().addingTimeInterval(3600)
         )
         
@@ -162,6 +219,11 @@ struct ActiveMedCard: View {
             dosage: "25–50 mg",
             intervalHours: 6,
             med_description: "Used for allergies and sometimes as a sleep aid.",
+            scheduleDays: [0, 1, 2, 3, 4, 5, 6],
+            scheduleTimes: [
+            Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!,
+            Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: Date())!
+            ],
             nextDose: nil
         )
         
@@ -172,6 +234,10 @@ struct ActiveMedCard: View {
             dosage: "220 mg",
             intervalHours: 8,
             med_description: "Long-lasting pain reliever.",
+            scheduleDays: [1, 2, 3, 4, 5],
+            scheduleTimes: [
+            Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: Date())!
+            ],
             nextDose: Date().addingTimeInterval(-3600)
             // 1 hour ago = overdue
         )
