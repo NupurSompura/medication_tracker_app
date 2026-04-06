@@ -215,6 +215,15 @@ struct MedDetailView: View {
         }
         .navigationTitle("Medication Details")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let med = userMedication {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink(destination: EditMedView(medication: med)) {
+                        Image(systemName: "pencil")
+                    }
+                }
+            }
+        }
     }
 }
 

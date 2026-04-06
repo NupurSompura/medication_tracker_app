@@ -328,8 +328,36 @@ struct StaticMedRow: View {
 }
 
 
-#Preview {
+#Preview("Only Static Meds") {
     MedListView()
         .environmentObject(FontManager())
     
 }
+
+#Preview("User Med for Edit") {
+    let view: some View = {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try! ModelContainer(for: UserMedication.self, configurations: config)
+        
+        // Insert a sample medication so EditMedView has something to edit
+        let sampleMed = UserMedication(
+            name: "Ibuprofen",
+            ingredient: ["Ibuprofen"],
+            type: ["NSAID"],
+            dosage: "200mg",
+            intervalHours: 6,
+            maxDose: 6,
+            maxUnit: 1200,
+            med_description: "Pain reliever",
+            nextDose: Date()
+        )
+        
+        container.mainContext.insert(sampleMed)
+        
+        return MedListView()
+            .modelContainer(container)
+            .environmentObject(FontManager())
+    }()
+    view
+}
+

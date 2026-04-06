@@ -216,9 +216,6 @@ struct CreateMedView: View {
                         } catch {
                             print("Save failed: \(error)")
                         }
-                            
-                            dismiss()
-                        
                         dismiss()
                     }
                     .disabled(name.isEmpty || dosageAmount == 0)
