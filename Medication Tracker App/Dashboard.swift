@@ -57,10 +57,19 @@ struct Dashboard: View {
                             Text("No medications due in the next hour.")
                                 .appFont()
                                 .foregroundColor(.secondary)
+                                .multilineTextAlignment(.center)
+                            
+                            // added schedule summary per medication
+                            if !activeMeds.isEmpty {
+                                Text("\(activeMeds.count) medication\(activeMeds.count == 1 ? "" : "s") active")
+                                    .appFont()
+                                    .foregroundColor(.green)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .padding(.top, 4)
+                            }
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.top, 40)
-                        
                     } else {
                         // Overdue section
                         if !overdue.isEmpty {
@@ -111,7 +120,7 @@ struct Dashboard: View {
                 .padding(.horizontal)
                 .padding(.top)
             }
-            .navigationTitle("Welcome Back!")
+            .navigationTitle("Dashboard")
             .padding(.horizontal)
             .appFont(weight: .semibold)
             .onReceive(timer) { _ in
@@ -120,8 +129,6 @@ struct Dashboard: View {
         }
     }
 }
-
-
 
 // structure for card of each active medications to show on the dashboard
 struct DashboardCard: View {
@@ -132,7 +139,7 @@ struct DashboardCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(activeMed.name)
-                .appFont(weight: .semibold)
+                .appFont(weight: .bold)
             
             Text(activeMed.dosage)
                 .appFont()
@@ -144,12 +151,16 @@ struct DashboardCard: View {
                 let isToday = calendar.isDateInToday(next)
                 if next < now {
                     Text("Overdue since \(next.formatted(date: .abbreviated, time: .shortened))")
-                        .appFont()
-                        .foregroundColor(.red)
+                        .appFont(weight: .light)
+                        .padding(6)
+                        .border(Color.red, width: 2)
+                        .cornerRadius(4)
                 } else if isToday {
                     Text("Due at \(next.formatted(date: .omitted, time: .shortened))")
                         .appFont(weight: .light)
-                        .foregroundColor(.blue)
+                        .padding(6)
+                        .border(Color.yellow, width: 2)
+                        .cornerRadius(4)
                 } else {
                     Text("Due \(next.formatted(date: .abbreviated, time: .shortened))")
                         .appFont(weight: .light)

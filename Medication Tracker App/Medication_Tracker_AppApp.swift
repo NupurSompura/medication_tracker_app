@@ -25,6 +25,15 @@ struct Medication_Tracker_AppApp: App {
             }
         }
         
+        let largeTitleAttibutes: [NSAttributedString.Key: Any] = [
+            .font: UIFont(name: "Quicksand-Bold", size: 34) ?? UIFont.boldSystemFont(ofSize: 34)
+            ]
+        let titleAttibutes: [NSAttributedString.Key: Any] = [
+            .font: UIFont(name: "Quicksand-SemiBold", size: 24) ?? UIFont.systemFont(ofSize: 24)
+        ]
+        UINavigationBar.appearance().largeTitleTextAttributes = largeTitleAttibutes
+        UINavigationBar.appearance().titleTextAttributes = titleAttibutes
+        
         let defaults = UserDefaults.standard
         if defaults.string(forKey: "name") == nil {
             defaults.set("Pacific Tiger", forKey: "name")

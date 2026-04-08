@@ -20,10 +20,17 @@ struct ActiveMedsListView: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 24) {
                 if activeMeds.isEmpty {
-                    Text("No active medications currently.")
-                        .appFont()
-                        .foregroundColor(.secondary)
-                        .padding(.top)
+                    VStack(spacing: 8) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.green)
+                            .font(.largeTitle)
+                        Text("No Active Medications Currently.")
+                            .appFont()
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 40)
                 } else {
                     ScrollView {
                         VStack(spacing: 16) {
@@ -119,17 +126,24 @@ struct ActiveMedCard: View {
                 
                 if next < now {
                     Text("Overdue since \(next.formatted(date: .abbreviated, time: .shortened))")
-                        .appFont()
-                        .foregroundColor(.red)
+                        .appFont(weight: .light)
+                        .padding(4)
+                        .border(Color.red, width: 2)
+                        .cornerRadius(4)
                 } else if isToday {
                     // same day — just show time
                     Text("Due at \(next.formatted(date: .omitted, time: .shortened))")
                         .appFont(weight: .light)
-                        .foregroundColor(.secondary)
+                        .padding(6)
+                        .border(Color.yellow, width: 2)
+                        .cornerRadius(4)
+
                 } else {
                     Text("Due \(next.formatted(date: .abbreviated, time: .shortened))")
                         .appFont(weight: .light)
-                        .foregroundColor(.secondary)
+                        .padding(6)
+                        .border(Color.blue, width: 2)
+                        .cornerRadius(4)
                 }
             }
             
@@ -192,7 +206,7 @@ struct ActiveMedCard: View {
     
 }
 
-#Preview {
+#Preview("Filled") {
     let config = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try! ModelContainer(for: ActiveMedication.self, configurations: config)
         
@@ -224,7 +238,7 @@ struct ActiveMedCard: View {
             Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!,
             Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: Date())!
             ],
-            nextDose: nil
+            nextDose: Date().addingTimeInterval(+100000)
         )
         
         let sample4 = ActiveMedication(
@@ -250,3 +264,9 @@ struct ActiveMedCard: View {
         .modelContainer(container)
         .environmentObject(FontManager())
 }
+
+#Preview("Empty") {
+    ActiveMedsListView()
+        .environmentObject(FontManager())
+}
+
