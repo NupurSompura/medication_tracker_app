@@ -19,7 +19,7 @@ struct FirstDoseSheet: View {
     @State private var selectedDays: Set<Int> = [0, 1, 2, 3, 4, 5, 6]
     @State private var scheduleTimes: [Date] = [Date()]
     
-    let days = ["Sun", "Mon", "Tue", "Wed", "Fri", "Sat"]
+    let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     
     var intervalWarning: String? {
         guard scheduleTimes.count > 1 else { return nil }
@@ -72,8 +72,8 @@ struct FirstDoseSheet: View {
                         footer: Text(frequencyLabel(for: Array(selectedDays)))
                         .appFont()
                         .foregroundColor(.blue)) {
-                            HStack(spacing: 6) {
-                                ForEach(0..<6) { index in
+                            HStack(spacing: 4) {
+                                ForEach(0..<7) { index in
                                     let isSelected = selectedDays.contains(index)
                                     Button {
                                         if isSelected && selectedDays.count > 1 {
