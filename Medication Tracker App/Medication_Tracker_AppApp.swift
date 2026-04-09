@@ -61,7 +61,8 @@ struct Medication_Tracker_AppApp: App {
         }
         .modelContainer(for:
             [UserMedication.self,
-             ActiveMedication.self
+             ActiveMedication.self,
+             MedicationLog.self,
         ])
     }
 }

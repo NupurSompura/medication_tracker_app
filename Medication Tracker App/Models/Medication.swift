@@ -115,3 +115,26 @@ class ActiveMedication {
         self.nextDose = nextDose
     }
 }
+
+@Model
+class MedicationLog {
+    @Attribute(.unique) var id: UUID
+    var medicationName: String
+    var scheduledTime: Date
+    var takenTime: Date
+    var wasTakenOnTime: Bool
+    
+    init(
+        id: UUID = UUID(),
+        medicationName: String,
+        scheduledTime: Date,
+        takenTime: Date,
+        wasTakenOnTime: Bool
+    ) {
+        self.id = id
+        self.medicationName = medicationName
+        self.scheduledTime = scheduledTime
+        self.takenTime = takenTime
+        self.wasTakenOnTime = wasTakenOnTime
+    }
+}

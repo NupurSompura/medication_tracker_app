@@ -181,6 +181,18 @@ struct ActiveMedCard: View {
             return
         }
         
+        let scheduledTime = live.nextDose ?? Date()
+        let takenTime = Date()
+        let onTime = takenTime <= scheduledTime.addingTimeInterval(3600)
+        
+        let log = MedicationLog (
+            medicationName: live.name,
+            scheduledTime: scheduledTime,
+            takenTime: takenTime,
+            wasTakenOnTime: onTime
+        )
+        context.insert(log)
+        
         if !live.scheduleDays.isEmpty && !live.scheduleTimes.isEmpty {
             live.nextDose = computeNextDose(
                 from: live.nextDose ?? Date(),

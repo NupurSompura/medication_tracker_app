@@ -45,6 +45,9 @@ struct Dashboard: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing:24) {
+                    StreakChartView()
+                        .padding(.top, 4)
+                    
                     // if nothing is overdue or due soon (within the hour)
                     if dueSoon.isEmpty && overdue.isEmpty {
                         VStack(spacing: 8) {
@@ -199,6 +202,18 @@ struct DashboardCard: View {
             print("Could not find live")
             return
         }
+        
+        let scheduledTime = live.nextDose ?? Date()
+        let takenTime = Date()
+        let onTime = takenTime <= scheduledTime.addingTimeInterval(3600)
+        
+        let log = MedicationLog (
+            medicationName: live.name,
+            scheduledTime: scheduledTime,
+            takenTime: takenTime,
+            wasTakenOnTime: onTime
+        )
+        context.insert(log)
         
         if !live.scheduleDays.isEmpty && !live.scheduleTimes.isEmpty {
             live.nextDose = computeNextDose(
