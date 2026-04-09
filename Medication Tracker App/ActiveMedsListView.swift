@@ -56,6 +56,11 @@ struct ActiveMedCard: View {
     @Environment(\.modelContext) private var context
     @Bindable var activeMed: ActiveMedication
     
+    // Shift Tracker
+    @State private var showShiftAlert: Bool = false
+    @State private var shiftTime: Int = 0
+    @State private var previousNextDose: Date? = nil
+    
     var cardColor: Color {
         guard let next = activeMed.nextDose else { return .blue }
         let now = Date()
@@ -167,6 +172,44 @@ struct ActiveMedCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(cardColor.opacity(0.20))
         .cornerRadius(12)
+        .alert("Dose Taken \(shiftDescription)", isPresented: $showShiftAlert) {
+            Button("Yes, Shift Schedule") {
+                let id = activeMed.id
+                let descriptor = FetchDescriptor<ActiveMedication>(
+                    predicate: #Predicate { $0.id == id }
+                )
+                if let live = try? context.fetch(descriptor).first {
+                    logAndAdvance(live: live)
+                    shiftSchedule(by: shiftTime)
+                }
+            }
+            Button("No, Keep Original", role: .cancel) {
+                let id = activeMed.id
+                let descriptor = FetchDescriptor<ActiveMedication>(
+                    predicate: #Predicate { $0.id == id }
+                )
+                if let live = try? context.fetch(descriptor).first {
+                    logAndAdvance(live: live)
+                }
+            }
+        } message: {
+            Text("You took this dose \(shiftDescription) than scheduled. Would you like to shift all your scheduled times to match?")
+                .appFont()
+        }
+    }
+    
+    private var shiftDescription: String {
+        let absMinutes = abs(shiftTime)
+        let direction = shiftTime > 0 ? "late" : "early"
+        if absMinutes >= 60 {
+            let hours = absMinutes / 60
+            let mins = absMinutes % 60
+            if mins == 0 {
+                return "\(hours)h \(direction)"
+            }
+            return "\(hours)h \(mins)m \(direction)"
+        }
+        return "\(absMinutes)m \(direction)"
     }
     
     // updates the nextDose for the medication taken
@@ -181,9 +224,23 @@ struct ActiveMedCard: View {
             return
         }
         
+        let now = Date()
+        let scheduled = live.nextDose ?? now
+        let diffTime = Int(now.timeIntervalSince(scheduled) / 60)
+        
+        if abs(diffTime) > 10 {
+            shiftTime = diffTime
+            previousNextDose = live.nextDose
+            showShiftAlert = true
+        } else {
+            logAndAdvance(live: live)
+        }
+    }
+    
+    private func logAndAdvance(live: ActiveMedication) {
         let scheduledTime = live.nextDose ?? Date()
         let takenTime = Date()
-        let onTime = takenTime <= scheduledTime.addingTimeInterval(3600)
+        let onTime = abs(takenTime.timeIntervalSince(scheduledTime)) <= 3600
         
         let log = MedicationLog (
             medicationName: live.name,
@@ -212,6 +269,34 @@ struct ActiveMedCard: View {
         }
     }
     
+    private func shiftSchedule(by minutes: Int) {
+        let id = activeMed.id
+        let descriptor = FetchDescriptor<ActiveMedication>(
+            predicate: #Predicate { $0.id == id }
+        )
+        
+        guard let live = try? context.fetch(descriptor).first else { return }
+                
+        live.scheduleTimes = live.scheduleTimes.map { time in
+            time.addingTimeInterval(Double(minutes) * 60)
+        }
+        
+        let base = previousNextDose ?? Date()
+        live.nextDose = computeNextDose(
+            from: base,
+            scheduleDays: live.scheduleDays,
+            scheduleTimes: live.scheduleTimes,
+            skipping: base
+        )
+        
+        do {
+            try context.save()
+            print("Schedule shifted by \(minutes) minutes, next dose: \(live.nextDose?.formatted(date: .abbreviated, time: .shortened) ?? "nil")")
+        } catch {
+            print("Shift save failed: \(error)")
+        }
+    }
+    
     private func deleteActiveMed() {
         context.delete(activeMed)
     }
@@ -220,7 +305,7 @@ struct ActiveMedCard: View {
 
 #Preview("Filled") {
     let config = ModelConfiguration(isStoredInMemoryOnly: true)
-        let container = try! ModelContainer(for: ActiveMedication.self, configurations: config)
+    let container = try! ModelContainer(for: ActiveMedication.self, MedicationLog.self, configurations: config)
         
         let sample1 = ActiveMedication(
             name: "Tylenol",
@@ -278,7 +363,10 @@ struct ActiveMedCard: View {
 }
 
 #Preview("Empty") {
-    ActiveMedsListView()
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: ActiveMedication.self, MedicationLog.self, configurations: config)
+    
+    return ActiveMedsListView()
+        .modelContainer(container)
         .environmentObject(FontManager())
 }
-
