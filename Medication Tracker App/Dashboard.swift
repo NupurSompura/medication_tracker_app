@@ -143,6 +143,13 @@ struct DashboardCard: View {
     @State private var shiftTime: Int = 0
     @State private var previousNextDose: Date? = nil
     
+    // Undo Buffer
+    @State private var showUndoBar: Bool = false
+    @State private var undoProgress: Double = 0.0
+    @State private var undoTimer: Timer? = nil
+    @State private var pendingLive: ActiveMedication? = nil
+    let undoDuration: Double = 2.0
+    
     let color: Color
     
     var body: some View {
@@ -177,20 +184,52 @@ struct DashboardCard: View {
                 }
             }
             
-            HStack {
-                Button("Take") {
-                    takeMedication()
+            if showUndoBar {
+                VStack(spacing: 6) {
+                    // progress bar
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(Color(.systemGray5))
+                                .frame(height: 6)
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(color)
+                                .frame(width: geo.size.width * undoProgress, height: 6)
+                                .animation(.linear(duration: 0.1), value: undoProgress)
+                        }
+                    }
+                    .frame(height: 6)
+                    
+                    HStack {
+                        Text("Dose recorded...")
+                            .appFont()
+                            .foregroundColor(.secondary)
+                            .font(.caption)
+                        Spacer()
+                        Button("Undo") {
+                            undoTake()
+                        }
+                        .buttonStyle(.bordered)
+                        .appFont(weight: .semibold)
+                        .foregroundColor(.red)
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-                
-                Button("Delete") {
-                    deleteActiveMed()
+                .padding(.top, 4)
+            } else {HStack {
+                    Button("Take") {
+                        takeMedication()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    
+                    Button("Delete") {
+                        deleteActiveMed()
+                    }
+                    .buttonStyle(.bordered)
+                    .foregroundColor(.red)
                 }
-                .buttonStyle(.bordered)
-                .foregroundColor(.red)
+                .appFont(weight: .bold)
+                .padding(.top, 4)
             }
-            .appFont(weight: .bold)
-            .padding(.top, 4)
         }
         .padding()
         .frame(maxWidth: .infinity,alignment: .leading)
@@ -222,6 +261,68 @@ struct DashboardCard: View {
         }
     }
     
+    // Undo Buffer Idea
+    private func takeMedication() {
+        let id = activeMed.id
+        let descriptor = FetchDescriptor<ActiveMedication>(
+            predicate: #Predicate { $0.id == id }
+        )
+        
+        guard let live = try? context.fetch(descriptor).first else {
+            print("Could not find live object")
+            return
+        }
+        
+        let now = Date()
+        let scheduled = live.nextDose ?? now
+        let diffTime = Int(now.timeIntervalSince(scheduled) / 60)
+        
+        if abs(diffTime) > 10 {
+            shiftTime = diffTime
+            previousNextDose = live.nextDose
+        }
+        
+        pendingLive = live
+        
+        undoProgress = 0.0
+        showUndoBar = true
+    
+        undoTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { timer in
+            undoProgress += 0.1 / undoDuration
+            if undoProgress >= 1.0 {
+                commitTake()
+            }
+        }
+    }
+    
+    private func commitTake() {
+        undoTimer?.invalidate()
+        undoTimer = nil
+        showUndoBar = false
+        undoProgress = 0.0
+        
+        guard let live = pendingLive else { return }
+        pendingLive = nil
+        
+        if abs(shiftTime) > 10 {
+            showShiftAlert = true
+        } else {
+            logAndAdvance(live: live)
+        }
+    }
+    
+    private func undoTake() {
+        // cancel the timer and reset
+        undoTimer?.invalidate()
+        undoTimer = nil
+        showUndoBar = false
+        undoProgress = 0.0
+        pendingLive = nil
+        shiftTime = 0
+        previousNextDose = nil
+        print("Take undone")
+    }
+    
     private var shiftDescription: String {
         let absMinutes = abs(shiftTime)
         let direction = shiftTime > 0 ? "late" : "early"
@@ -234,30 +335,6 @@ struct DashboardCard: View {
             return "\(hours)h \(mins)m \(direction)"
         }
         return "\(absMinutes)m \(direction)"
-    }
-    
-    private func takeMedication() {
-        let id = activeMed.id
-        let descriptor = FetchDescriptor<ActiveMedication>(
-            predicate: #Predicate { $0.id == id }
-        )
-        
-        guard let live = try? context.fetch(descriptor).first else {
-            print("Could not find live")
-            return
-        }
-        
-        let now = Date()
-        let scheduled = live.nextDose ?? now
-        let diffTime = Int(now.timeIntervalSince(scheduled) / 60)
-        
-        if abs(diffTime) > 10 {
-            shiftTime = diffTime
-            previousNextDose = live.nextDose
-            showShiftAlert = true
-        } else {
-            logAndAdvance(live: live)
-        }
     }
     
     private func logAndAdvance(live: ActiveMedication) {
@@ -306,9 +383,10 @@ struct DashboardCard: View {
         
         let base = previousNextDose ?? Date()
         live.nextDose = computeNextDose(
-            from: Date(),
+            from: base,
             scheduleDays: live.scheduleDays,
-            scheduleTimes: live.scheduleTimes
+            scheduleTimes: live.scheduleTimes,
+            skipping: base
         )
         
         do {
