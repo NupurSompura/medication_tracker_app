@@ -382,6 +382,7 @@ struct DashboardCard: View {
             time.addingTimeInterval(Double(minutes) * 60)
         }
         
+        let base = previousNextDose ?? Date()
         live.nextDose = computeNextDose(
             from: base,
             scheduleDays: live.scheduleDays,
