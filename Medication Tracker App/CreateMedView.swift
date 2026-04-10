@@ -29,9 +29,7 @@ struct CreateMedView: View {
     
     @State private var intervalHours = 8
     @State private var description = ""
-    
-    @State private var hasLimit: Bool = false
-    
+        
     let typeOptions = ["Pain", "Fever", "Cold", "Flu", "Allergy", "Sleep", "Digestive", "Vitamin", "Other"]
     
     var finalTypes: [String] {
@@ -77,14 +75,6 @@ struct CreateMedView: View {
                             in: 1...24).appFont()
                     
                     TextField("Description (optional)", text: $description).appFont()
-                }
-                
-                Section(
-                    header: Text("Daily Limit").appFont(weight: .semibold),
-                    footer: Text("This daily limit will restrict the number of doses you can schedule in a day.").appFont()
-                ) {
-                        Toggle("Daily Limit", isOn: $hasLimit)
-                            .appFont()
                 }
                 
                 Section(header: Text("Active Ingredients").appFont(weight: .semibold)) {
@@ -203,8 +193,8 @@ struct CreateMedView: View {
                             type: finalTypes,
                             dosage: dosageString,
                             intervalHours: intervalHours,
-                            maxDose: hasLimit ? calculatedMaxDose : 0,
-                            maxUnit: hasLimit ? calculatedMaxUnit : 0,
+                            maxDose: calculatedMaxDose,
+                            maxUnit: calculatedMaxUnit,
                             med_description: description,
                             nextDose: nil,
                         )

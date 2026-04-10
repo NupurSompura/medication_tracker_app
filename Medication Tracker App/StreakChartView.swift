@@ -59,16 +59,12 @@ struct StreakChartView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Weekly Streak")
-//                            .font()
-                        Text("\(streakPercent)% on time")
-//                            .font()
-                            .foregroundColor(.secondary)
                     }
                     Spacer()
-                    Text("\(totalTaken)/\(totalScheduled) Doses")
-//                        .font()
+                    Text("\(streakPercent)% on time")
                         .foregroundColor(.secondary)
                 }
+                Spacer()
                 
                 // bar chart
                 Chart {

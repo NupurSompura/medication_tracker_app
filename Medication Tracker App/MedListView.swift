@@ -188,21 +188,21 @@ struct MedListView: View {
                     intervalHours: pendingStaticMed?.intervalHours ?? pendingUserMed?.intervalHours ?? 4,
                     maxDose: pendingStaticMed?.maxDose ?? pendingUserMed?.maxDose ?? 0,
                     firstDoseDate: $firstDoseDate,
-                    onConfirm: {days, times in
-                        confirmFirstDose(days: days, times: times)},
+                    onConfirm: {days, times, hasLimit, allowShift in
+                        confirmFirstDose(days: days, times: times, hasLimit: hasLimit, allowShift: allowShift)},
                     onCancel: cancelFirstDose
                 )
             }
         }
     }
     
-    private func confirmFirstDose(days: [Int], times: [Date]) {
+    private func confirmFirstDose(days: [Int], times: [Date], hasLimit: Bool, allowShift: Bool) {
         if let med = pendingStaticMed {
-            addStaticMedToActive(med, scheduleDays: days, scheduleTimes: times)
+            addStaticMedToActive(med, scheduleDays: days, scheduleTimes: times, hasLimit: hasLimit, allowShift: allowShift)
             showToastMessage("Added \(med.name)")
             pendingStaticMed = nil
         } else if let med = pendingUserMed {
-            addUserMedToActive(med, scheduleDays: days, scheduleTimes: times)
+            addUserMedToActive(med, scheduleDays: days, scheduleTimes: times, hasLimit: hasLimit, allowShift: allowShift)
             showToastMessage("Added \(med.name)")
             pendingUserMed = nil
         }
@@ -241,7 +241,7 @@ struct MedListView: View {
         }
     }
     
-    private func addUserMedToActive(_ med: UserMedication, scheduleDays: [Int], scheduleTimes: [Date]) {
+    private func addUserMedToActive(_ med: UserMedication, scheduleDays: [Int], scheduleTimes: [Date], hasLimit: Bool, allowShift: Bool) {
         let nextDose = computeNextDose(from: Date(), scheduleDays: scheduleDays, scheduleTimes: scheduleTimes)
         let active = ActiveMedication(
             name: med.name,
@@ -254,6 +254,8 @@ struct MedListView: View {
             med_description: med.med_description,
             scheduleDays: scheduleDays,
             scheduleTimes: scheduleTimes,
+            hasLimit: hasLimit,
+            allowShift: allowShift,
             nextDose: nextDose
             
         )
@@ -261,7 +263,7 @@ struct MedListView: View {
         NotificationManager.scheduleNotification(for: active, testMode: true) // SWITCH TO FALSE IF NOT TESTING
     }
     
-    private func addStaticMedToActive(_ med: StaticMedication, scheduleDays: [Int], scheduleTimes: [Date]) {
+    private func addStaticMedToActive(_ med: StaticMedication, scheduleDays: [Int], scheduleTimes: [Date], hasLimit: Bool, allowShift: Bool) {
         let nextDose = computeNextDose(from: Date(), scheduleDays: scheduleDays, scheduleTimes: scheduleTimes)
         let newMed = ActiveMedication(
             name: med.name,
@@ -274,6 +276,8 @@ struct MedListView: View {
             med_description: med.med_description,
             scheduleDays: scheduleDays,
             scheduleTimes: scheduleTimes,
+            hasLimit: hasLimit,
+            allowShift: allowShift,
             nextDose: nextDose
             
         )

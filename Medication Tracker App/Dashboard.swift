@@ -277,7 +277,7 @@ struct DashboardCard: View {
         let scheduled = live.nextDose ?? now
         let diffTime = Int(now.timeIntervalSince(scheduled) / 60)
         
-        if abs(diffTime) > 10 {
+        if live.allowShift && abs(diffTime) > 10 {
             shiftTime = diffTime
             previousNextDose = live.nextDose
         }
@@ -304,7 +304,7 @@ struct DashboardCard: View {
         guard let live = pendingLive else { return }
         pendingLive = nil
         
-        if abs(shiftTime) > 10 {
+        if live.allowShift && abs(shiftTime) > 10 {
             showShiftAlert = true
         } else {
             logAndAdvance(live: live)

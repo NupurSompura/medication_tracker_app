@@ -83,6 +83,8 @@ class ActiveMedication {
     var scheduleDays: [Int] = []
     var scheduleTimes: [Date] = []
     var frequency: String = "custom"
+    var hasLimit: Bool = false
+    var allowShift : Bool = false
     var nextDose: Date?
     
     init(
@@ -98,7 +100,10 @@ class ActiveMedication {
         scheduleDays: [Int] = [],
         scheduleTimes: [Date] = [],
         frequency: String = "custom",
-        nextDose: Date? = nil,
+        hasLimit: Bool = false,
+        allowShift : Bool = false,
+        nextDose: Date? = nil
+        
     ) {
         self.id = id
         self.name = name
@@ -112,6 +117,8 @@ class ActiveMedication {
         self.scheduleDays = scheduleDays
         self.scheduleTimes = scheduleTimes
         self.frequency = frequency
+        self.hasLimit = hasLimit
+        self.allowShift = allowShift
         self.nextDose = nextDose
     }
 }

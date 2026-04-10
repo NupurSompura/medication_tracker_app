@@ -13,11 +13,14 @@ struct FirstDoseSheet: View {
     let maxDose: Int
     
     @Binding var firstDoseDate: Date
-    let onConfirm: ([Int], [Date]) -> Void
+    let onConfirm: ([Int], [Date], Bool, Bool) -> Void
     let onCancel: () -> Void
     
     @State private var selectedDays: Set<Int> = [0, 1, 2, 3, 4, 5, 6]
     @State private var scheduleTimes: [Date] = [Date()]
+    
+    @State private var hasLimit: Bool = true
+    @State private var allowShift: Bool = true
     
     let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     
@@ -35,7 +38,7 @@ struct FirstDoseSheet: View {
     }
     
     var doseLimitWarning: String? {
-        guard maxDose > 0 else { return nil }
+        guard hasLimit && maxDose > 0 else { return nil }
         if scheduleTimes.count > maxDose {
             return "You have \(scheduleTimes.count) doses scheduled but the daily limit for \(medName) is \(maxDose)."
         }
@@ -128,7 +131,7 @@ struct FirstDoseSheet: View {
                                 .foregroundColor(.blue)
                         }
                     }
-                    .disabled(maxDose > 0 && scheduleTimes.count >= maxDose)
+                    .disabled(hasLimit && maxDose > 0 && scheduleTimes.count >= maxDose)
                 }
                 
                 // Warnings
@@ -163,6 +166,33 @@ struct FirstDoseSheet: View {
                     )
                     .appFont()
                 }
+                Section(header: Text("Preferences").appFont(weight: .semibold),) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle("Daily Limit", isOn: $hasLimit)
+                            .appFont()
+                        Text("Restricts the number of doses you can schedule per day based on the recommended maximum.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        if hasLimit {
+                            HStack {
+                                Text("Max doses per day")
+                                    .appFont()
+                                Spacer()
+                                Text("\(maxDose)")
+                                    .appFont(weight: .semibold)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle("Allow Schedule Shifting", isOn: $allowShift)
+                            .appFont()
+                        Text("If you take a dose early or late, you'll be asked if you'd like to shift your future scheduled times to match.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
             }
             .navigationTitle("Schedule")
             .navigationBarTitleDisplayMode(.inline)
@@ -178,7 +208,7 @@ struct FirstDoseSheet: View {
                                 firstDoseDate = combined
                             }
                         }
-                        onConfirm(Array(selectedDays), scheduleTimes)
+                        onConfirm(Array(selectedDays), scheduleTimes, hasLimit, allowShift)
                     }
                     .appFont(weight: .bold)
                     .disabled(doseLimitWarning != nil || selectedDays.isEmpty)
@@ -200,7 +230,7 @@ struct FirstDoseSheet: View {
         intervalHours: 4,
         maxDose: 6,
         firstDoseDate: .constant(Date()),
-        onConfirm: {_, _ in},
+        onConfirm: {_, _ , _, _ in},
         onCancel: {}
     )
     .environmentObject(FontManager())
