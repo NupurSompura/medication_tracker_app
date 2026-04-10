@@ -229,6 +229,7 @@ struct MedListView: View {
     
     private func removeFromActive (name: String) {
         if let med = activeMeds.first(where: { $0.name == name }) {
+            NotificationManager.cancelNotification(for: med)
             context.delete(med)
         }
     }
@@ -257,6 +258,7 @@ struct MedListView: View {
             
         )
         context.insert(active)
+        NotificationManager.scheduleNotification(for: active, testMode: true) // SWITCH TO FALSE IF NOT TESTING
     }
     
     private func addStaticMedToActive(_ med: StaticMedication, scheduleDays: [Int], scheduleTimes: [Date]) {
@@ -276,6 +278,7 @@ struct MedListView: View {
             
         )
         context.insert(newMed)
+        NotificationManager.scheduleNotification(for: newMed, testMode: true) // SWITCH TO FALSE IF NOT TESTING
     }
 }
 

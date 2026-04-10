@@ -16,5 +16,11 @@ class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
             completionHandler([.banner, .sound, .badge])
         }
+    
+    // handle notification banner
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        print("User tapped notification: \(response.notification.request.identifier)")
+        completionHandler()
+        }
     }
 

@@ -50,6 +50,36 @@
             endingLineNumber = "17"
             landmarkName = "MedListView"
             landmarkType = "14">
+            <Locations>
+               <Location
+                  uuid = "07B70610-8BE3-480E-B1EA-1D04BE945A8D - 677f23ae5195bf39"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "property wrapper backing initializer of Medication_Tracker_App.MedListView.staticMeds : Swift.Array&lt;Medication_Tracker_App.StaticMedication&gt;"
+                  moduleName = "Medication Tracker App.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/francisespiritu/medication_tracker_app/Medication%20Tracker%20App/MedListView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "0"
+                  endingLineNumber = "0">
+               </Location>
+               <Location
+                  uuid = "07B70610-8BE3-480E-B1EA-1D04BE945A8D - d836eb87373c68fc"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "Medication_Tracker_App.MedListView.init(fontManager: SwiftUI.EnvironmentObject&lt;Medication_Tracker_App.FontManager&gt;, _userMeds: _SwiftData_SwiftUI.Query&lt;Medication_Tracker_App.UserMedication, Swift.Array&lt;Medication_Tracker_App.UserMedication&gt;&gt;, _activeMeds: _SwiftData_SwiftUI.Query&lt;Medication_Tracker_App.ActiveMedication, Swift.Array&lt;Medication_Tracker_App.ActiveMedication&gt;&gt;) -&gt; Medication_Tracker_App.MedListView"
+                  moduleName = "Medication Tracker App.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/francisespiritu/medication_tracker_app/Medication%20Tracker%20App/MedListView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "17"
+                  endingLineNumber = "17">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -80,8 +110,8 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "31"
             endingLineNumber = "31"
-            landmarkName = "filteredUserMeds"
-            landmarkType = "24">
+            landmarkName = "MedListView"
+            landmarkType = "14">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
@@ -104,16 +134,28 @@
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
             uuid = "817CECB9-FB1E-4859-B4DE-545643691416"
-            shouldBeEnabled = "Yes"
+            shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "Medication Tracker App/Medication_Tracker_AppApp.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "27"
-            endingLineNumber = "27"
+            startingLineNumber = "30"
+            endingLineNumber = "30"
             landmarkName = "init()"
             landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.AddressBreakpoint">
+         <BreakpointContent
+            uuid = "3DD9F7D1-9C93-410B-8B75-31A230AEF237"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            symbolName = "*0x101ec3ef8">
+            <Locations>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

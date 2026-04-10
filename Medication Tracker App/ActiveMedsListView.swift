@@ -264,6 +264,7 @@ struct ActiveMedCard: View {
         do {
             try context.save()
             print("Next dose: \(live.nextDose?.formatted(date: .abbreviated, time: .shortened) ?? "nil")")
+            NotificationManager.scheduleNotification(for: live)
         } catch {
             print("Save Failed: \(error)")
         }
@@ -298,6 +299,7 @@ struct ActiveMedCard: View {
     }
     
     private func deleteActiveMed() {
+        NotificationManager.cancelNotification(for: activeMed)
         context.delete(activeMed)
     }
     

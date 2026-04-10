@@ -287,6 +287,7 @@ struct DashboardCard: View {
         do {
             try context.save()
             print("Next dose: \(live.nextDose?.formatted(date: .abbreviated, time: .shortened) ?? "nil")")
+            NotificationManager.scheduleNotification(for: live)
         } catch {
             print("Save Failed: \(error)")
         }
@@ -304,7 +305,6 @@ struct DashboardCard: View {
             time.addingTimeInterval(Double(minutes) * 60)
         }
         
-        let base = previousNextDose ?? Date()
         live.nextDose = computeNextDose(
             from: Date(),
             scheduleDays: live.scheduleDays,
@@ -320,6 +320,7 @@ struct DashboardCard: View {
     }
     
     private func deleteActiveMed() {
+        NotificationManager.cancelNotification(for: activeMed)
         context.delete(activeMed)
     }
 }

@@ -16,6 +16,9 @@ struct Medication_Tracker_AppApp: App {
     @StateObject var fontManager = FontManager()
     
     init() {
+        
+        // assign delegate before permission
+        UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge, .criticalAlert]) {
             granted, error in
             if granted {
