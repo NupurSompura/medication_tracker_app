@@ -36,6 +36,8 @@ struct MedListView: View {
     @Query private var userMeds: [UserMedication]
     @Query private var activeMeds: [ActiveMedication]
     
+    @State private var showCreateMedSheet: Bool = false
+    
     // filters the hard-coded medications
     // search for static list
     var filteredStaticMeds: [StaticMedication] {
@@ -148,10 +150,16 @@ struct MedListView: View {
             // Plus button for adding new user-created medications
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    NavigationLink(
-                        destination: CreateMedView())
-                            { Image(systemName: "plus") }
+                    Button {
+                        showCreateMedSheet = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
                 }
+            }
+            .sheet(isPresented: $showCreateMedSheet) {
+                CreateMedView()
+                    .environmentObject(fontManager)
             }
             .alert("Remove Medication", isPresented: $showRemoveAlert) {
                 Button("Remove", role: .destructive) {
