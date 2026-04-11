@@ -48,6 +48,13 @@ struct ActiveMedsListView: View {
             .navigationTitle("Active Medications")
             .padding(.horizontal)
             .appFont(weight: .semibold)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink(destination: MedListView()) {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
         }
     }
 }
