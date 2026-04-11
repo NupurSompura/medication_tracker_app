@@ -54,6 +54,7 @@ struct ActiveMedsListView: View {
 
 struct ActiveMedCard: View {
     @Environment(\.modelContext) private var context
+    @EnvironmentObject var fontManager: FontManager
     @Bindable var activeMed: ActiveMedication
     
     // Shift Tracker
@@ -67,6 +68,8 @@ struct ActiveMedCard: View {
     @State private var undoTimer: Timer? = nil
     @State private var pendingLive: ActiveMedication? = nil
     let undoDuration: Double = 2.0
+    
+    @State private var showEditSchedule: Bool = false
     
     var cardColor: Color {
         guard let next = activeMed.nextDose else { return .blue }
@@ -212,6 +215,19 @@ struct ActiveMedCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(cardColor.opacity(0.20))
         .cornerRadius(12)
+        .overlay(alignment: .topTrailing) {
+            Button {
+                showEditSchedule = true
+            } label: {
+                Image(systemName: "pencil.circle.fill")
+                    .font(.title)
+                    .padding(8)
+            }
+        }
+        .sheet(isPresented: $showEditSchedule) {
+            EditScheduleSheet(activeMed: activeMed)
+                .environmentObject(fontManager)
+        }
         .alert("Dose Taken \(shiftDescription)", isPresented: $showShiftAlert) {
             Button("Yes, Shift Schedule") {
                 let id = activeMed.id
