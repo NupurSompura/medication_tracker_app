@@ -100,6 +100,16 @@
       "med_description": "Used to treat diarrhea."
     },
     {
+        "name": "Tums Antacid",
+        "ingredient": ["Calcium Carbonate"],
+        "type": ["Digestive"],
+        "dosage": "2–4 pill(s)",
+        "intervalHours": 6,
+        "maxDose": 3,
+        "maxUnit": 12,
+        "med_description": "Chewable antacid used to relieve heartburn, sour stomach, and indigestion."
+    },
+    {
       "name": "NyQuil Cold & Flu Liquid",
       "ingredient": ["Acetaminophen", "Dextromethorphan", "Doxylamine Succinate"],
       "type": ["Cold","Flu"],
@@ -120,6 +130,56 @@
       "med_description": "Multi-symptom cold and flu relief including cough, congestion, fever, and sore throat."
     },
     {
+        "name": "Robitussin Cough Syrup",
+        "ingredient": ["Dextromethorphan"],
+        "type": ["Cold", "Flu"],
+        "dosage": "10 mL",
+        "intervalHours": 4,
+        "maxDose": 6,
+        "maxUnit": 60,
+        "med_description": "Cough suppressant that helps reduce coughing due to cold or flu."
+    },
+    {
+        "name": "Visine Redness Relief",
+        "ingredient": ["Tetrahydrozoline"],
+        "type": ["Eye Care", "Irritation"],
+        "dosage": "1–2 drop(s)",
+        "intervalHours": 6,
+        "maxDose": 4,
+        "maxUnit": 8,
+        "med_description": "Eye drops used to relieve redness and minor eye irritation."
+    },
+    {
+        "name": "Similasan Dry Eye Relief",
+        "ingredient": ["Belladonna", "Euphrasia", "Mercurius Sublimatus"],
+        "type": ["Eye Care"],
+        "dosage": "1–2 drop(s)",
+        "intervalHours": 4,
+        "maxDose": 6,
+        "maxUnit": 12,
+        "med_description": "Homeopathic eye drops that temporarily relieve dryness and irritation."
+    },
+    {
+        "name": "Refresh Tears Lubricant Eye Drops",
+        "ingredient": ["Carboxymethylcellulose Sodium"],
+        "type": ["Eye Care"],
+        "dosage": "1–2 drop(s)",
+        "intervalHours": 4,
+        "maxDose": 6,
+        "maxUnit": 12,
+        "med_description": "Lubricating eye drops that relieve dryness and irritation."
+    },
+    {
+        "name": "Chloraseptic Sore Throat Spray",
+        "ingredient": ["Phenol"],
+        "type": ["Sore Throat"],
+        "dosage": "1–2 spray(s)",
+        "intervalHours": 2,
+        "maxDose": 8,
+        "maxUnit": 16,
+        "med_description": "Fast-acting throat spray that numbs and soothes sore throat pain."
+    },
+    {
       "name": "Kirkland Signature Daily Multivitamin",
       "ingredient": ["Vitamin A", "Vitamin C", "Vitamin D3", "Vitamin E", "B Vitamins", "Zinc", "Magnesium"],
       "type": ["Vitamin"],
@@ -138,5 +198,35 @@
       "maxDose": 1,
       "maxUnit": 0,
       "med_description": "General multivitamin supporting overall nutritional balance."
+    },
+    {
+        "name": "Emergen-C Vitamin C Packets",
+        "ingredient": ["Vitamin C", "B Vitamins", "Zinc"],
+        "type": ["Vitamin"],
+        "dosage": "1 packet",
+        "intervalHours": 24,
+        "maxDose": 1,
+        "maxUnit": 1,
+        "med_description": "Vitamin C supplement that supports immune health and energy metabolism."
+    },
+    {
+        "name": "Dramamine Original Formula",
+        "ingredient": ["Dimenhydrinate"],
+        "type": ["Motion Sickness"],
+        "dosage": "50 mg",
+        "intervalHours": 6,
+        "maxDose": 4,
+        "maxUnit": 200,
+        "med_description": "Prevents and treats nausea, vomiting, and dizziness associated with motion sickness."
+    },
+    {
+        "name": "Bonine Chewable Tablets",
+        "ingredient": ["Meclizine"],
+        "type": ["Motion Sickness"],
+        "dosage": "25 mg",
+        "intervalHours": 24,
+        "maxDose": 1,
+        "maxUnit": 25,
+        "med_description": "Chewable motion sickness tablets that help prevent nausea and dizziness."
     }
 ]

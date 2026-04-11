@@ -18,7 +18,7 @@ struct CreateMedView: View {
     // separated int and unit of dosage
     @State private var dosageAmountText: String = ""
     @State private var dosageUnit: String = "mg"
-    let unitOptions: [String] = ["mg", "mL", "g", "pill(s)", "drop(s)", "unit(s)"]
+    let unitOptions: [String] = ["mg", "mL", "g", "pill(s)", "tablet(s)", "drop(s)", "spray(s)", "unit(s)"]
     
     @State private var ingredientInput = ""
     @State private var ingredients: [String] = []
