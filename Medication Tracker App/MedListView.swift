@@ -76,8 +76,22 @@ struct MedListView: View {
                         .padding(.top)
                     List {
                         // list of user created medications
-                        Section("Your Medications") {
-                            ForEach(filteredUserMeds) { med in
+                        Section() {
+                            if userMeds.isEmpty {
+                                Button {
+                                    showCreateMedSheet = true
+                                } label: {
+                                    HStack {
+                                        Spacer()
+                                        Text("Create Medication")
+                                            .appFont(weight: .semibold)
+                                        Spacer()
+                                    }
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(.blue)
+                                .padding(.vertical, 8)
+                            } else { ForEach(filteredUserMeds) { med in
                                 UserMedRow(
                                     med: med,
                                     isActive: isActive(med.name),
@@ -97,6 +111,13 @@ struct MedListView: View {
                                     userMedToDelete = userMeds[index]
                                     showDeleteAlert = true
                                 }
+                            }
+                        }
+                        } header: {
+                            
+                            if !userMeds.isEmpty {
+                                Text("Your Medications")
+                                    .appFont(weight: .semibold)
                             }
                         }
                         
@@ -308,8 +329,18 @@ struct UserMedRow: View {
                     .foregroundColor(.blue)
             }
             Spacer()
-            Button(isActive ? "Remove" : "Add") {
+            Button {
                 if isActive { onRemove() } else { onAdd() }
+            } label: {
+                if isActive {
+                    Image(systemName: "calendar.badge.minus")
+                        .foregroundColor(.red)
+                        .font(.title3)
+                } else {
+                    Image(systemName: "calendar.badge.plus")
+                        .foregroundColor(.blue)
+                        .font(.title3)
+                }
             }
             .buttonStyle(.bordered)
             .foregroundColor(isActive ? .red : .primary)
@@ -332,8 +363,18 @@ struct StaticMedRow: View {
                     .foregroundColor(.blue)
             }
             Spacer()
-            Button(isActive ? "Remove" : "Add") {
+            Button {
                 if isActive { onRemove() } else { onAdd() }
+            }label: {
+                if isActive {
+                    Image(systemName: "calendar.badge.minus")
+                        .foregroundColor(.red)
+                        .font(.title3)
+                } else {
+                    Image(systemName: "calendar.badge.plus")
+                        .foregroundColor(.blue)
+                        .font(.title3)
+                }
             }
             .buttonStyle(.bordered)
             .foregroundColor(isActive ? .red : .primary)
@@ -366,8 +407,33 @@ struct StaticMedRow: View {
             med_description: "Pain reliever",
             nextDose: Date()
         )
+        let sampleMed1 = UserMedication(
+            name: "Ibuprofen",
+            ingredient: ["Ibuprofen"],
+            type: ["NSAID"],
+            dosage: "200mg",
+            intervalHours: 6,
+            maxDose: 6,
+            maxUnit: 1200,
+            med_description: "Pain reliever",
+            nextDose: Date()
+        )
+        let sampleMed2 = UserMedication(
+            name: "Ibuprofen",
+            ingredient: ["Ibuprofen"],
+            type: ["NSAID"],
+            dosage: "200mg",
+            intervalHours: 6,
+            maxDose: 6,
+            maxUnit: 1200,
+            med_description: "Pain reliever",
+            nextDose: Date()
+        )
         
         container.mainContext.insert(sampleMed)
+        container.mainContext.insert(sampleMed1)
+        container.mainContext.insert(sampleMed2)
+
         
         return MedListView()
             .modelContainer(container)

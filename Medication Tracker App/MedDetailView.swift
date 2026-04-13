@@ -141,6 +141,7 @@ struct MedDetailView: View {
                                 .appFont(weight: .semibold)
                                 .foregroundColor(.secondary)
                             Text("\(maxUnit) Per Day")
+                                .appFont()
                         }
                     }.frame(maxWidth: .infinity)
                 }.padding(.horizontal)
