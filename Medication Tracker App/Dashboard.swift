@@ -48,6 +48,27 @@ struct Dashboard: View {
                     StreakChartView()
                         .padding(.top, 4)
                     
+                    // added schedule summary per medication
+                    if !activeMeds.isEmpty {
+                        Text("\(activeMeds.count) Medication\(activeMeds.count == 1 ? "" : "s") Active")
+                            .appFont(weight: .bold)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 6)
+                            .background (
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(Color.accentColor.opacity(0.20))
+                            )
+                            .overlay (
+                                RoundedRectangle(cornerRadius: 10)
+                                    .stroke (
+                                        Color.accentColor.opacity(0.35),
+                                        lineWidth: 1)
+                            )
+                            .foregroundColor(Color.accentColor)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding(.top, 10)
+                    }
+                    
                     // if nothing is overdue or due soon (within the hour)
                     if dueSoon.isEmpty && overdue.isEmpty {
                         VStack(spacing: 8) {
@@ -56,23 +77,26 @@ struct Dashboard: View {
                                 .font(.largeTitle)
                             Text("You're all caught up!")
                                 .appFont(weight: .semibold)
-                                .foregroundColor(.secondary)
+//                                .foregroundColor(.secondary)
                             Text("No medications due in the next hour.")
                                 .appFont()
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
-                            
-                            // added schedule summary per medication
-                            if !activeMeds.isEmpty {
-                                Text("\(activeMeds.count) medication\(activeMeds.count == 1 ? "" : "s") active")
-                                    .appFont()
-                                    .foregroundColor(.green)
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                                    .padding(.top, 4)
-                            }
                         }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .background (
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(Color.accentColor.opacity(0.20))
+                        )
+                        .overlay (
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke (
+                                    Color.accentColor.opacity(0.35),
+                                    lineWidth: 1)
+                        )
                         .frame(maxWidth: .infinity)
-                        .padding(.top, 40)
+                        .padding(.top, 10)
                     } else {
                         // Overdue section
                         if !overdue.isEmpty {
@@ -110,14 +134,6 @@ struct Dashboard: View {
                                 }
                             }
                         }
-                        // added schedule summary per medication
-                        if !activeMeds.isEmpty {
-                            Text("\(activeMeds.count) medication\(activeMeds.count == 1 ? "" : "s") active")
-                                .appFont()
-                                .foregroundColor(.green)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                                .padding(.top, 4)
-                        }
                     }
                 }
                 .padding(.horizontal)
@@ -136,6 +152,7 @@ struct Dashboard: View {
 // structure for card of each active medications to show on the dashboard
 struct DashboardCard: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.colorScheme) private var colorScheme
     @Bindable var activeMed: ActiveMedication
     
     // Shift Tracker
@@ -151,6 +168,14 @@ struct DashboardCard: View {
     let undoDuration: Double = 2.0
     
     let color: Color
+    
+    private var dynamicCardBackground: Color {
+        if colorScheme == .dark {
+            return Color(.secondarySystemBackground)
+        } else {
+            return color.opacity(0.20)
+        }
+    }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -201,7 +226,7 @@ struct DashboardCard: View {
                     .frame(height: 6)
                     
                     HStack {
-                        Text("Dose recorded...")
+                        Text("Recording Dose...")
                             .appFont()
                             .foregroundColor(.secondary)
                             .font(.caption)
@@ -215,17 +240,27 @@ struct DashboardCard: View {
                     }
                 }
                 .padding(.top, 4)
-            } else {HStack {
-                    Button("Take") {
+            } else {
+                HStack {
+                    Button{
                         takeMedication()
+                    } label: {
+                        Text("Take")
+                            .appFont(weight: .semibold)
                     }
-                    .buttonStyle(.borderedProminent)
-                    
-                    Button("Delete") {
+                    .buttonStyle(.bordered)
+                    .foregroundColor(.accentColor)
+                    .tint(.green)
+                    Spacer()
+                    Button {
                         deleteActiveMed()
+                    } label: {
+                        Text("Delete")
+                            .appFont(weight: .semibold)
                     }
                     .buttonStyle(.bordered)
                     .foregroundColor(.red)
+                    .tint(.red)
                 }
                 .appFont(weight: .bold)
                 .padding(.top, 4)
@@ -233,8 +268,19 @@ struct DashboardCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity,alignment: .leading)
-        .background(color.opacity(0.20))
-        .cornerRadius(12)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(dynamicCardBackground)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(
+                    colorScheme == .dark
+                    ? Color.white.opacity(0.15)
+                    : Color.clear,
+                    lineWidth: 1
+                )
+        )
         .alert("Dose Taken \(shiftDescription)", isPresented: $showShiftAlert) {
             Button("Yes, Shift Schedule") {
                 let id = activeMed.id

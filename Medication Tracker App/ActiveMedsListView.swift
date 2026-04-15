@@ -62,6 +62,7 @@ struct ActiveMedsListView: View {
 struct ActiveMedCard: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject var fontManager: FontManager
+    @Environment(\.colorScheme) private var colorScheme
     @Bindable var activeMed: ActiveMedication
     
     // Shift Tracker
@@ -87,6 +88,14 @@ struct ActiveMedCard: View {
             return .yellow
         } else {
             return .blue
+        }
+    }
+    
+    private var dynamicCardBackground: Color {
+        if colorScheme == .dark {
+            return Color(.secondarySystemBackground)
+        } else {
+            return cardColor.opacity(0.20)
         }
     }
     
@@ -186,7 +195,7 @@ struct ActiveMedCard: View {
                     .frame(height: 6)
                     
                     HStack {
-                        Text("Dose recorded...")
+                        Text("Recording Dose...")
                             .appFont()
                             .foregroundColor(.secondary)
                             .font(.caption)
@@ -202,17 +211,25 @@ struct ActiveMedCard: View {
                 .padding(.top, 4)
             } else {
                     HStack {
-                        Button("Take") {
+                        Button {
                             takeMedication()
+                        } label: {
+                            Text("Take")
+                                .appFont(weight: .semibold)
                         }
-                        .buttonStyle(.borderedProminent)
-                        
-                        Button("Delete") {
+                        .buttonStyle(.bordered)
+                        .foregroundColor(.accentColor)
+                        .tint(.green)
+                        Spacer()
+                        Button {
                             deleteActiveMed()
+                        } label: {
+                            Text("Delete")
+                                .appFont(weight: .semibold)
                         }
                         .buttonStyle(.bordered)
                         .foregroundColor(.red)
-                        
+                        .tint(.red)
                     }
                     .appFont(weight: .bold)
                     .padding(.top, 4)
@@ -220,8 +237,14 @@ struct ActiveMedCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(cardColor.opacity(0.20))
-        .cornerRadius(12)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(dynamicCardBackground)
+            )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.white.opacity(colorScheme == .dark ? 0.15 : 0), lineWidth: 1)
+        )
         .overlay(alignment: .topTrailing) {
             Button {
                 showEditSchedule = true

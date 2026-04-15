@@ -11,6 +11,7 @@ import SwiftData
 struct EditMedView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var fontManager: FontManager
     
     @Bindable var medication: UserMedication
@@ -90,6 +91,7 @@ struct EditMedView: View {
                         TextField("Amount", text: $dosageAmountText)
                             .keyboardType(.numberPad)
                             .appFont()
+                        
                         Picker("Unit", selection: $dosageUnit) {
                             ForEach(unitOptions, id: \.self) { unit in
                                 Text(unit).tag(unit)
@@ -107,27 +109,31 @@ struct EditMedView: View {
                         .appFont()
                 }
                 
-                if dosageAmount > 0 {
-                    Section(
-                        header: Text("Daily Limit").appFont(weight: .semibold),
-                        footer: Text("This daily limit will restrict the number of doses you can take in a day.")
-                            .appFont()
-                    ) {
-                        Toggle("Daily Limit", isOn: $hasLimit)
-                            .appFont()
-                    }
-                }
+//                if dosageAmount > 0 {
+//                    Section(
+//                        header: Text("Daily Limit").appFont(weight: .semibold),
+//                        footer: Text("This daily limit will restrict the number of doses you can take in a day.")
+//                            .appFont()
+//                    ) {
+//                        Toggle("Daily Limit", isOn: $hasLimit)
+//                            .appFont()
+//                    }
+//                }
                 
                 Section(header: Text("Active Ingredients").appFont(weight: .semibold)) {
                     HStack {
                         TextField("Add ingredient (e.g. Ibuprofen)", text: $ingredientInput)
                             .appFont()
-                        Button("Add") {
+                        Button {
                             let trimmed = ingredientInput.trimmingCharacters(in: .whitespaces)
                             if !trimmed.isEmpty && !ingredients.contains(trimmed) {
                                 ingredients.append(trimmed)
                                 ingredientInput = ""
                             }
+                        } label: {
+                            Image(systemName: "plus.circle.fill")
+                                .foregroundColor(.accentColor)
+                                .font(.title3)
                         }
                         .disabled(ingredientInput.trimmingCharacters(in: .whitespaces).isEmpty)
                         .appFont(weight: .semibold)
@@ -141,7 +147,7 @@ struct EditMedView: View {
                                 ingredients.removeAll { $0 == ingredient }
                             } label: {
                                 Image(systemName: "trash")
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.red)
                             }
                             .buttonStyle(.plain)
                         }
@@ -171,15 +177,30 @@ struct EditMedView: View {
                             } label: {
                                 Text(option)
                                     .appFont()
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 8)
                                     .frame(maxWidth: .infinity)
-                                    .background(isSelected ? Color.blue.opacity(0.2) : Color(.systemGray6))
-                                    .foregroundColor(isSelected ? .blue : .primary)
-                                    .cornerRadius(8)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(
+                                                isSelected
+                                                ? Color.accentColor.opacity(0.25)
+                                                : (colorScheme == .dark
+                                                   ? Color(.secondarySystemBackground)
+                                                   : Color(.systemGray6))
+                                            )
+                                    )
+                                    .foregroundColor(isSelected ? Color.accentColor : .primary)
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 8)
-                                            .stroke(isSelected ? Color.blue : Color.clear, lineWidth: 1)
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .stroke(
+                                                isSelected
+                                                ? Color.accentColor
+                                                : (colorScheme == .dark
+                                                   ? Color.white.opacity(0.20)
+                                                   : Color.gray.opacity(0.30)),
+                                                lineWidth: 1
+                                            )
                                     )
                             }
                             .buttonStyle(.plain)
@@ -191,15 +212,20 @@ struct EditMedView: View {
                         HStack {
                             TextField("Enter Custom Type", text: $otherTypeInput)
                                 .appFont()
-                            Button("Add") {
+                            Button {
                                 let trimmed = otherTypeInput.trimmingCharacters(in: .whitespaces)
                                 if !trimmed.isEmpty && !otherTypes.contains(trimmed) {
                                     otherTypes.append(trimmed)
                                     otherTypeInput = ""
                                 }
+                            } label: {
+                                Image(systemName: "plus.circle.fill")
+                                    .foregroundColor(.accentColor)
+                                    .font(.title3)
                             }
                             .disabled(otherTypeInput.trimmingCharacters(in: .whitespaces).isEmpty)
                             .appFont(weight: .semibold)
+                            .buttonStyle(.plain)
                         }
                         
                         ForEach(otherTypes, id: \.self) { custom in

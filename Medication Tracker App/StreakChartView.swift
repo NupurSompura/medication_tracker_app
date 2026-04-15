@@ -74,7 +74,7 @@ struct StreakChartView: View {
                             y: .value("Taken", day.taken),
                             width: .fixed(28)
                         )
-                        .foregroundStyle(Color.green.opacity(0.8))
+                        .foregroundStyle(Color.green)
                         .cornerRadius(4)
                         
                         BarMark(
@@ -82,7 +82,7 @@ struct StreakChartView: View {
                             y: .value("Missed", day.missed),
                             width: .fixed(28)
                         )
-                        .foregroundStyle(Color.red.opacity(0.6))
+                        .foregroundStyle(Color.red)
                         .cornerRadius(4)
                     }
                 }
@@ -107,7 +107,7 @@ struct StreakChartView: View {
                 HStack(spacing: 16) {
                     HStack(spacing: 4) {
                         RoundedRectangle(cornerRadius: 2)
-                            .fill(Color.green.opacity(0.8))
+                            .fill(Color.green)
                             .frame(width: 12, height: 12)
                         Text("On Time")
 //                            .font()
@@ -116,7 +116,7 @@ struct StreakChartView: View {
                     }
                     HStack(spacing: 4) {
                         RoundedRectangle(cornerRadius: 2)
-                            .fill(Color.red.opacity(0.6))
+                            .fill(Color.red)
                             .frame(width: 12, height: 12)
                         Text("Late")
 //                            .font()

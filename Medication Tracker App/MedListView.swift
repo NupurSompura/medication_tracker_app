@@ -89,7 +89,7 @@ struct MedListView: View {
                                     }
                                 }
                                 .buttonStyle(.borderedProminent)
-                                .tint(.blue)
+                                .tint(.accentColor)
                                 .padding(.vertical, 8)
                             } else { ForEach(filteredUserMeds) { med in
                                 UserMedRow(
@@ -326,7 +326,7 @@ struct UserMedRow: View {
             NavigationLink(destination: MedDetailView(userMedication: med)) {
                 Text(med.name)
                     .appFont()
-                    .foregroundColor(.blue)
+                    .foregroundColor(.accentColor)
             }
             Spacer()
             Button {
@@ -338,7 +338,7 @@ struct UserMedRow: View {
                         .font(.title3)
                 } else {
                     Image(systemName: "calendar.badge.plus")
-                        .foregroundColor(.blue)
+                        .foregroundColor(.accentColor)
                         .font(.title3)
                 }
             }
@@ -360,7 +360,7 @@ struct StaticMedRow: View {
             NavigationLink(destination: MedDetailView(staticMedication: med)) {
                 Text(med.name)
                     .appFont()
-                    .foregroundColor(.blue)
+                    .foregroundColor(.accentColor)
             }
             Spacer()
             Button {
@@ -372,7 +372,7 @@ struct StaticMedRow: View {
                         .font(.title3)
                 } else {
                     Image(systemName: "calendar.badge.plus")
-                        .foregroundColor(.blue)
+                        .foregroundColor(.accentColor)
                         .font(.title3)
                 }
             }

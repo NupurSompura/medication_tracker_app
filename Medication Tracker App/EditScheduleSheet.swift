@@ -11,6 +11,7 @@ import SwiftData
 struct EditScheduleSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.colorScheme) private var colorScheme
     @Bindable var activeMed: ActiveMedication
     
     @State private var selectedDays: Set<Int>
@@ -52,12 +53,11 @@ struct EditScheduleSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                
                 // Medication Info
                 Section {
                     HStack {
                         Image(systemName: "pill.fill")
-                            .foregroundColor(.blue)
+                            .foregroundColor(.accentColor)
                             .font(.title2)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(activeMed.name)
@@ -76,12 +76,7 @@ struct EditScheduleSheet: View {
                 }
                 
                 // Frequency Picker
-                Section(
-                    header: Text("Schedule Days").appFont(weight: .semibold),
-                    footer: Text(frequencyLabel(for: Array(selectedDays)))
-                        .appFont()
-                        .foregroundColor(.blue)
-                ) {
+                Section {
                     HStack(spacing: 4) {
                         ForEach(0..<7) { index in
                             let isSelected = selectedDays.contains(index)
@@ -97,18 +92,40 @@ struct EditScheduleSheet: View {
                                     .font(.caption)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 8)
-                                    .background(isSelected ? Color.blue.opacity(0.2) : Color(.systemGray6))
-                                    .foregroundColor(isSelected ? .blue : .primary)
-                                    .cornerRadius(8)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(
+                                                isSelected
+                                                ? Color.accentColor.opacity(0.25)
+                                                : (colorScheme == .dark
+                                                   ? Color(.secondarySystemBackground)
+                                                   : Color(.systemGray6))
+                                            )
+                                    )
+                                    .foregroundColor(isSelected ? .accentColor : .primary)
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 8)
-                                            .stroke(isSelected ? Color.blue : Color.clear, lineWidth: 1)
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .stroke(
+                                                isSelected
+                                                ? Color.accentColor
+                                                : (colorScheme == .dark
+                                                   ? Color.white.opacity(0.20)
+                                                   : Color.gray.opacity(0.30)),
+                                                lineWidth: 1
+                                            )
                                     )
                             }
                             .buttonStyle(.plain)
                         }
                     }
                     .padding(.vertical, 4)
+                } header: {
+                    Text("Schedule Days")
+                        .appFont(weight: .semibold)
+                } footer: {
+                    Text(frequencyLabel(for: Array(selectedDays)))
+                        .appFont()
+                        .foregroundColor(.accentColor)
                 }
                 
                 // Dose Times
@@ -116,7 +133,7 @@ struct EditScheduleSheet: View {
                     ForEach(scheduleTimes.indices, id: \.self) { index in
                         HStack {
                             Image(systemName: "clock")
-                                .foregroundColor(.blue)
+                                .foregroundColor(.accentColor)
                             DatePicker(
                                 "Dose \(index + 1)",
                                 selection: $scheduleTimes[index],
@@ -138,10 +155,10 @@ struct EditScheduleSheet: View {
                     } label: {
                         HStack {
                             Image(systemName: "plus.circle.fill")
-                                .foregroundColor(.blue)
+                                .foregroundColor(.accentColor)
                             Text("Add Dose Time")
                                 .appFont(weight: .semibold)
-                                .foregroundColor(.blue)
+                                .foregroundColor(.accentColor)
                         }
                     }
                     .disabled(hasLimit && activeMed.maxDose > 0 && scheduleTimes.count >= activeMed.maxDose)
@@ -175,6 +192,7 @@ struct EditScheduleSheet: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Toggle("Daily Limit", isOn: $hasLimit)
                             .appFont()
+                            .tint(.accentColor)
                         Text("Restricts the number of doses you can schedule per day based on the recommended maximum.")
                             .font(.caption)
                             .foregroundColor(.secondary)
@@ -193,6 +211,7 @@ struct EditScheduleSheet: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Toggle("Allow Schedule Shifting", isOn: $allowShift)
                             .appFont()
+                            .tint(.accentColor)
                         Text("If you take a dose early or late, you'll be asked if you'd like to shift your future scheduled times to match.")
                             .font(.caption)
                             .foregroundColor(.secondary)

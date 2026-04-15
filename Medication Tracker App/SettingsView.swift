@@ -29,10 +29,13 @@ struct SettingsView: View {
                 Section(header: Text("Notifications").appFont(weight: .semibold)) {
                     Toggle("Enable Reminders", isOn: $remindersEnabled)
                         .appFont()
+                        .tint(.accentColor)
                     Toggle("Play Sound", isOn: $reminderSound)
                         .appFont()
+                        .tint(.accentColor)
                     Toggle("Vibration", isOn: $vibrationEnabled)
                         .appFont()
+                        .tint(.accentColor)
                 }
                 
                 Section(header: Text("Appearance").appFont(weight: .semibold)) {

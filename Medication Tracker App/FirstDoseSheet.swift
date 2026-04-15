@@ -22,6 +22,8 @@ struct FirstDoseSheet: View {
     @State private var hasLimit: Bool = true
     @State private var allowShift: Bool = true
     
+    @Environment(\.colorScheme) private var colorScheme
+    
     let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     
     var intervalWarning: String? {
@@ -52,7 +54,7 @@ struct FirstDoseSheet: View {
                 Section {
                     HStack {
                         Image(systemName: "pill.fill")
-                            .foregroundColor(.blue)
+                            .foregroundColor(.accentColor)
                             .font(.title2)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(medName)
@@ -71,44 +73,63 @@ struct FirstDoseSheet: View {
                 }
                 
                 // Frequency Picker
-                Section(header: Text("Schedule Days").appFont(weight: .semibold),
-                        footer: Text(frequencyLabel(for: Array(selectedDays)))
-                        .appFont()
-                        .foregroundColor(.blue)) {
-                            HStack(spacing: 4) {
-                                ForEach(0..<7) { index in
-                                    let isSelected = selectedDays.contains(index)
-                                    Button {
-                                        if isSelected && selectedDays.count > 1 {
-                                            selectedDays.remove(index)
-                                        } else if !isSelected {
-                                            selectedDays.insert(index)
-                                        }
-                                    } label: {
-                                        Text(days[index])
-                                            .appFont()
-                                            .font(.caption)
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.vertical, 8)
-                                            .background(isSelected ? Color.blue.opacity(0.2) : Color(.systemGray6))
-                                            .foregroundColor(isSelected ? .blue : .primary)
-                                            .cornerRadius(8)
-                                            .overlay(
-                                                RoundedRectangle(cornerRadius: 8)
-                                                    .stroke(isSelected ? Color.blue : Color.clear, lineWidth: 1)
-                                            )
-                                    }
-                                    .buttonStyle(.plain)
+                Section {
+                    HStack(spacing: 4) {
+                        ForEach(0..<7) { index in
+                            let isSelected = selectedDays.contains(index)
+                            Button {
+                                if isSelected && selectedDays.count > 1 {
+                                    selectedDays.remove(index)
+                                } else if !isSelected {
+                                    selectedDays.insert(index)
                                 }
+                            } label: {
+                                Text(days[index])
+                                    .appFont()
+                                    .font(.caption)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(
+                                                isSelected
+                                                ? Color.accentColor.opacity(0.25)
+                                                : (colorScheme == .dark
+                                                   ? Color(.secondarySystemBackground)
+                                                   : Color(.systemGray6))
+                                            )
+                                    )
+                                    .foregroundColor(isSelected ? Color.accentColor : .primary)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .stroke(
+                                                isSelected
+                                                ? Color.accentColor
+                                                : (colorScheme == .dark
+                                                   ? Color.white.opacity(0.20)
+                                                   : Color.gray.opacity(0.30)),
+                                                lineWidth: 1
+                                            )
+                                    )
                             }
-                            .padding(.vertical, 4)
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                } header: {
+                    Text("Schedule Days")
+                        .appFont(weight: .semibold)
+                } footer: {
+                    Text(frequencyLabel(for: Array(selectedDays)))
+                        .appFont()
+                        .foregroundColor(.accentColor)
                 }
                 
                 // Dose Times
                 Section(header: Text("Dose Times").appFont(weight: .semibold)) {
                     ForEach(scheduleTimes.indices, id: \.self) { index in
                         HStack {
-                            Image(systemName: "clock").foregroundColor(.blue)
+                            Image(systemName: "clock").foregroundColor(.accentColor)
                             DatePicker("Dose \(index + 1)", selection: $scheduleTimes[index], displayedComponents: .hourAndMinute).appFont()
                         }
                     }
@@ -125,10 +146,10 @@ struct FirstDoseSheet: View {
                     } label: {
                         HStack {
                             Image(systemName: "plus.circle.fill")
-                                .foregroundColor(.blue)
+                                .foregroundColor(.accentColor)
                             Text("Add Dose Time")
                                 .appFont(weight: .semibold)
-                                .foregroundColor(.blue)
+                                .foregroundColor(.accentColor)
                         }
                     }
                     .disabled(hasLimit && maxDose > 0 && scheduleTimes.count >= maxDose)
@@ -170,6 +191,7 @@ struct FirstDoseSheet: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Toggle("Daily Limit", isOn: $hasLimit)
                             .appFont()
+                            .tint(.accentColor)
                         Text("Restricts the number of doses you can schedule per day based on the recommended maximum.")
                             .font(.caption)
                             .foregroundColor(.secondary)
@@ -188,6 +210,7 @@ struct FirstDoseSheet: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Toggle("Allow Schedule Shifting", isOn: $allowShift)
                             .appFont()
+                            .tint(.accentColor)
                         Text("If you take a dose early or late, you'll be asked if you'd like to shift your future scheduled times to match.")
                             .font(.caption)
                             .foregroundColor(.secondary)

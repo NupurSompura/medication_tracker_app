@@ -9,6 +9,7 @@ import SwiftUI
 
 struct MedDetailView: View {
     @EnvironmentObject var fontManager: FontManager
+    @Environment(\.colorScheme) private var colorScheme
     var userMedication: UserMedication?
     var staticMedication: StaticMedication?
     var activeMedication: ActiveMedication?
@@ -98,8 +99,12 @@ struct MedDetailView: View {
                                 .appFont()
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
-                                .background(Color.blue.opacity(0.15))
-                                .cornerRadius(8)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .fill(
+                                            Color.accentColor.opacity(0.25)
+                                        )
+                                )
                         }
                     }
                 }.frame(maxWidth: .infinity)
@@ -179,7 +184,7 @@ struct MedDetailView: View {
                         
                         Text(frequencyLabel(for: scheduleDays))
                             .appFont(weight: .semibold)
-                            .foregroundColor(.blue)
+                            .foregroundColor(.accentColor)
                         
                         if !scheduleTimes.isEmpty {
                             HStack(spacing: 12) {
@@ -188,8 +193,12 @@ struct MedDetailView: View {
                                         .appFont()
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 4)
-                                        .background(Color.blue.opacity(0.15))
-                                        .cornerRadius(8)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .fill(
+                                                    Color.accentColor.opacity(0.25)
+                                                )
+                                        )
                                 }
                             }
                         }
@@ -200,14 +209,22 @@ struct MedDetailView: View {
                 
                 // only for active meds
                 if let next = nextDose {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .center, spacing: 4) {
                         Text("Next Dose")
                             .appFont(weight:.semibold)
                             .foregroundColor(.secondary)
-                        Text(next.formatted(date: .omitted, time: .shortened))
+                        Text(next.formatted(date: .abbreviated, time: .shortened))
                             .appFont(weight: .semibold)
-                            .foregroundColor(.blue)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(Color.accentColor.opacity(0.25))
+                            )
+                            .foregroundColor(Color.accentColor)
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal)
                 }
                 
                 Spacer()
@@ -220,7 +237,8 @@ struct MedDetailView: View {
             if let med = userMedication {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     NavigationLink(destination: EditMedView(medication: med)) {
-                        Image(systemName: "pencil")
+                        Image(systemName: "pencil.circle.fill")
+                            .font(.title)
                     }
                 }
             }

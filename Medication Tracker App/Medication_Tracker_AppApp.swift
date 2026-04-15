@@ -42,7 +42,7 @@ struct Medication_Tracker_AppApp: App {
             defaults.set("Pacific Tiger", forKey: "name")
         }
         if defaults.string(forKey: "email") == nil {
-            defaults.set("tiger@u.pacific.edu" , forKey: "email")
+            defaults.set("p_tiger@u.pacific.edu" , forKey: "email")
         }
         if defaults.integer(forKey: "age") == 0 {
             defaults.set(21 , forKey: "age")

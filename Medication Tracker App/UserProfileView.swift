@@ -13,7 +13,7 @@ struct UserProfileView: View {
     @AppStorage("name") private var name = ""
     @AppStorage("email") private var email = ""
     @AppStorage("age") private var age = 25
-    @AppStorage("gender") private var gender = "Male"
+    @AppStorage("gender") private var gender = ""
     
     var body: some View {
         NavigationStack {
