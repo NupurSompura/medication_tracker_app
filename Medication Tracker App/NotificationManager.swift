@@ -14,7 +14,7 @@ struct NotificationManager {
         let content = UNMutableNotificationContent()
         content.title = "Take \(med.name)"
         content.body = "Take your medicine on time!"
-        content.sound = UNNotificationSound.defaultCritical
+        content.sound = UNNotificationSound.default
         content.interruptionLevel = .timeSensitive
         
         //testing: 1 hr - 1 min
