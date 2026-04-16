@@ -289,7 +289,7 @@ struct MedListView: View {
             
         )
         context.insert(active)
-        NotificationManager.scheduleNotification(for: active, testMode: true) // SWITCH TO FALSE IF NOT TESTING
+        NotificationManager.scheduleNotification(for: active) // SWITCH TO FALSE IF NOT TESTING
     }
     
     private func addStaticMedToActive(_ med: StaticMedication, scheduleDays: [Int], scheduleTimes: [Date], hasLimit: Bool, allowShift: Bool) {
@@ -311,7 +311,7 @@ struct MedListView: View {
             
         )
         context.insert(newMed)
-        NotificationManager.scheduleNotification(for: newMed, testMode: true) // SWITCH TO FALSE IF NOT TESTING
+        NotificationManager.scheduleNotification(for: newMed) // SWITCH TO FALSE IF NOT TESTING
     }
 }
 
