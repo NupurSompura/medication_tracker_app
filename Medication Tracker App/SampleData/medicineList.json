@@ -110,6 +110,16 @@
         "med_description": "Chewable antacid used to relieve heartburn, sour stomach, and indigestion."
     },
     {
+        "name": "DayQuil Cold & Flu",
+        "ingredient": ["Acetaminophen", "Dextromethorphan", "Phenylephrine"],
+        "type": ["Cold", "Flu"],
+        "dosage": "30 mL",
+        "intervalHours": 4,
+        "maxDose": 6,
+        "maxUnit": 180,
+        "med_description": "Non-drowsy daytime cold and flu relief for fever, cough, and congestion."
+    },
+    {
       "name": "NyQuil Cold & Flu Liquid",
       "ingredient": ["Acetaminophen", "Dextromethorphan", "Doxylamine Succinate"],
       "type": ["Cold","Flu"],
@@ -180,6 +190,36 @@
         "med_description": "Fast-acting throat spray that numbs and soothes sore throat pain."
     },
     {
+        "name": "Afrin Nasal Spray",
+        "ingredient": ["Oxymetazoline"],
+        "type": ["Congestion"],
+        "dosage": "2 spray(s)",
+        "intervalHours": 12,
+        "maxDose": 2,
+        "maxUnit": 4,
+        "med_description": "Fast-acting nasal spray that relieves congestion for up to 12 hours."
+    },
+    {
+        "name": "Neosporin Original Ointment",
+        "ingredient": ["Neomycin", "Polymyxin B", "Bacitracin"],
+        "type": ["Skin", "Wound Care"],
+        "dosage": "Apply thin layer",
+        "intervalHours": 12,
+        "maxDose": 2,
+        "maxUnit": 0,
+        "med_description": "Triple antibiotic ointment used to prevent infection in minor cuts and scrapes."
+    },
+    {
+        "name": "Cortizone-10 Anti-Itch Cream",
+        "ingredient": ["Hydrocortisone"],
+        "type": ["Skin", "Irritation"],
+        "dosage": "Apply thin layer",
+        "intervalHours": 8,
+        "maxDose": 3,
+        "maxUnit": 0,
+        "med_description": "Anti-itch cream for eczema, insect bites, and skin irritation."
+    },
+    {
       "name": "Kirkland Signature Daily Multivitamin",
       "ingredient": ["Vitamin A", "Vitamin C", "Vitamin D3", "Vitamin E", "B Vitamins", "Zinc", "Magnesium"],
       "type": ["Vitamin"],
@@ -210,6 +250,26 @@
         "med_description": "Vitamin C supplement that supports immune health and energy metabolism."
     },
     {
+        "name": "Iron Supplement",
+        "ingredient": ["Ferrous Sulfate"],
+        "type": ["Vitamin"],
+        "dosage": "65 mg",
+        "intervalHours": 24,
+        "maxDose": 1,
+        "maxUnit": 65,
+        "med_description": "Common iron supplement used to support healthy red blood cell production."
+    },
+    {
+        "name": "Calcium + Vitamin D3",
+        "ingredient": ["Calcium Carbonate", "Vitamin D3"],
+        "type": ["Vitamin"],
+        "dosage": "1 pill",
+        "intervalHours": 24,
+        "maxDose": 2,
+        "maxUnit": 0,
+        "med_description": "Supports bone strength and calcium absorption."
+    },
+    {
         "name": "Dramamine Original Formula",
         "ingredient": ["Dimenhydrinate"],
         "type": ["Motion Sickness"],
@@ -228,5 +288,15 @@
         "maxDose": 1,
         "maxUnit": 25,
         "med_description": "Chewable motion sickness tablets that help prevent nausea and dizziness."
+    },
+    {
+        "name": "Melatonin Sleep Aid",
+        "ingredient": ["Melatonin"],
+        "type": ["Sleep"],
+        "dosage": "3–5 mg",
+        "intervalHours": 24,
+        "maxDose": 1,
+        "maxUnit": 5,
+        "med_description": "Natural sleep aid that helps regulate sleep cycles."
     }
 ]
