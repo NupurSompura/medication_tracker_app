@@ -11,33 +11,115 @@ struct NotificationManager {
     
     // schedule a repeating notification
     static func scheduleNotification(for med: ActiveMedication, testMode: Bool = false) {
-        let content = UNMutableNotificationContent()
-        content.title = "Take \(med.name)"
-        content.body = "Take your medicine on time!"
-        content.sound = UNNotificationSound.default
-        content.interruptionLevel = .timeSensitive
+        cancelNotification(for: med)
         
-        //testing: 1 hr - 1 min
-        let intervalSeconds = testMode
-        ? Double(med.intervalHours) * 60
-        : Double(med.intervalHours) * 3600
+        if testMode {
+            // testmode: fires every intervalHours
+            let content = UNMutableNotificationContent()
+            content.title = "Take \(med.name)"
+            content.body = "Take your medicine on time!"
+            content.sound = UNNotificationSound.default
+            content.interruptionLevel = .timeSensitive
+            
+            let trigger = UNTimeIntervalNotificationTrigger (
+                timeInterval: Double(med.intervalHours) * 60,
+                repeats: true
+            )
+            
+            let request = UNNotificationRequest (
+                identifier: med.id.uuidString, content: content, trigger: trigger
+            )
+            
+            UNUserNotificationCenter.current().add(request) { error in
+                if let error = error {
+                    print("Error adding notification request: \(error.localizedDescription)")
+                }
+                else {
+                    print("Test mode: Notification scheduled for every \(med.intervalHours) minutes")
+                }
+            }
+            
+        } else if !med.scheduleDays.isEmpty && !med.scheduleTimes.isEmpty {
+            for (index, time) in med.scheduleTimes.enumerated() {
+                let timeComponents = Calendar.current.dateComponents([.hour, .minute], from: time)
+                
+                for day in med.scheduleDays {
+                    let content = UNMutableNotificationContent()
+                    content.title = "Take \(med.name)"
+                    content.body = "Take your medicine on time!"
+                    content.sound = UNNotificationSound.default
+                    content.interruptionLevel = .timeSensitive
+                    
+                    var components = DateComponents()
+                    components.weekday = day + 1
+                    components.hour = timeComponents.hour
+                    components.minute = timeComponents.minute
+                    
+                    let trigger = UNCalendarNotificationTrigger (
+                        dateMatching: components,
+                        repeats: true
+                    )
+                    
+                    // unique identifier per day + time combo
+                    let identifier = "\(med.id.uuidString)-day\(day)-time\(index)"
+                    
+                    let request = UNNotificationRequest(
+                        identifier: identifier,
+                        content: content,
+                        trigger: trigger
+                    )
+                    
+                    UNUserNotificationCenter.current().add(request) { error in
+                        if let error = error {
+                            print("Error scheduling notification: \(error)")
+                        }
+                        else {
+                            print("Notification set for \(med.name) — day \(day) at \(timeComponents.hour ?? 0):\(String(format: "%02d", timeComponents.minute ?? 0))")
+                        }
+                    }
+                }
+            }
+            
+        } else {
+            // no schedule set, use interval hours
+            let content = UNMutableNotificationContent()
+            content.title = "Take \(med.name)"
+            content.body = "Take your medicine on time!"
+            content.sound = UNNotificationSound.default
+            content.interruptionLevel = .timeSensitive
+            
+            let trigger = UNTimeIntervalNotificationTrigger(
+                timeInterval: Double(med.intervalHours) * 3600,
+                repeats: true
+            )
+            
+            let request = UNNotificationRequest(
+                identifier: med.id.uuidString,
+                content: content,
+                trigger: trigger
+            )
         
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: intervalSeconds, repeats: true)
-        
-        let request = UNNotificationRequest(identifier: med.id.uuidString, content: content, trigger: trigger)
-        
-        UNUserNotificationCenter.current().add(request) { error in
-            if let error = error {
-                print("Error adding notification request: \(error.localizedDescription)")
-            } else {
-                let unit = testMode ? "minutes" : "hours"
-                print("Notification scheduled for every \(med.intervalHours) \(unit)")
+            UNUserNotificationCenter.current().add(request) { error in
+                if let error = error {
+                    print("Error scheduling notification: \(error.localizedDescription)")
+                } else {
+                    print("Fallback notification scheduled every \(med.intervalHours) hours")
+                }
             }
         }
     }
-    
+                    
     // cancel a notification
     static func cancelNotification(for med: ActiveMedication) {
+        var identifiers = [med.id.uuidString]
+        
+        //cancel all identifiers
+        for (index, _) in med.scheduleTimes.enumerated() {
+            for day in med.scheduleDays {
+                identifiers.append("\(med.id.uuidString)_\(index)_\(day)")
+            }
+        }
+        
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [med.id.uuidString])
         print("Notification for \(med.name) cancelled")
     }
