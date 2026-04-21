@@ -1,5 +1,5 @@
 //
-//  FirstDoseSheet.swift
+//  ScheduleSheet.swift
 //  Medication Tracker App
 //
 //  Created by Nupur on 4/3/26.
@@ -7,12 +7,12 @@
 
 import SwiftUI
 
-struct FirstDoseSheet: View {
+struct ScheduleSheet: View {
     let medName: String
     let intervalHours: Int
     let maxDose: Int
     
-    @Binding var firstDoseDate: Date
+    @Binding var ScheduleDate: Date
     let onConfirm: ([Int], [Date], Bool, Bool) -> Void
     let onCancel: () -> Void
     
@@ -182,7 +182,7 @@ struct FirstDoseSheet: View {
                 Section(header: Text("Start Date").appFont(weight: .semibold)) {
                     DatePicker(
                         "First Dose Date",
-                        selection: $firstDoseDate,
+                        selection: $ScheduleDate,
                         displayedComponents: .date
                     )
                     .appFont()
@@ -225,10 +225,10 @@ struct FirstDoseSheet: View {
                         if let firstTime = scheduleTimes.sorted().first {
                             let calender = Calendar.current
                             let timeComponents = calender.dateComponents([.hour, .minute], from: firstTime)
-                            var dateComponents = calender.dateComponents([.year, .month, .day], from: firstDoseDate)
+                            var dateComponents = calender.dateComponents([.year, .month, .day], from: ScheduleDate)
                             dateComponents.minute = timeComponents.minute
                             if let combined = calender.date(from: dateComponents) {
-                                firstDoseDate = combined
+                                ScheduleDate = combined
                             }
                         }
                         onConfirm(Array(selectedDays), scheduleTimes, hasLimit, allowShift)
@@ -248,11 +248,11 @@ struct FirstDoseSheet: View {
 }
 
 #Preview {
-    FirstDoseSheet(
+    ScheduleSheet(
         medName: "Tylenol",
         intervalHours: 4,
         maxDose: 6,
-        firstDoseDate: .constant(Date()),
+        ScheduleDate: .constant(Date()),
         onConfirm: {_, _ , _, _ in},
         onCancel: {}
     )

@@ -14,6 +14,7 @@ import UserNotifications
 struct Medication_Tracker_AppApp: App {
     @AppStorage("selectedTheme") private var themes = "system"
     @StateObject var fontManager = FontManager()
+    @Query private var activeMeds: [ActiveMedication]
     
     init() {
         
@@ -55,6 +56,11 @@ struct Medication_Tracker_AppApp: App {
     var body: some Scene {
         WindowGroup {
             MainView()
+                .onAppear {
+                    for med in activeMeds {
+                        NotificationManager.scheduleNotification(for: med)
+                    }
+                }
                 .environmentObject(fontManager)
                 .preferredColorScheme(
                     themes == "light" ? .light :

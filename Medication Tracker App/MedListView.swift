@@ -27,10 +27,10 @@ struct MedListView: View {
     @State private var showDeleteAlert: Bool = false
     
     // for adding a medication to Active Meds and Scheduling
-    @State private var showFirstDoseSheet: Bool = false
+    @State private var showScheduleSheet: Bool = false
     @State private var pendingStaticMed: StaticMedication? = nil
     @State private var pendingUserMed: UserMedication? = nil
-    @State private var firstDoseDate: Date = Date()
+    @State private var ScheduleDate: Date = Date()
     
     // SwiftData query for user-created and active medications
     @Query private var userMeds: [UserMedication]
@@ -97,8 +97,8 @@ struct MedListView: View {
                                     isActive: isActive(med.name),
                                     onAdd: {
                                         pendingUserMed = med
-                                        firstDoseDate = Date()
-                                        showFirstDoseSheet = true
+                                        ScheduleDate = Date()
+                                        showScheduleSheet = true
                                     },
                                     onRemove: {
                                         medToRemove = med.name
@@ -129,8 +129,8 @@ struct MedListView: View {
                                     isActive: isActive(med.name),
                                     onAdd: {
                                         pendingStaticMed = med
-                                        firstDoseDate = Date()
-                                        showFirstDoseSheet = true
+                                        ScheduleDate = Date()
+                                        showScheduleSheet = true
                                     },
                                     onRemove: {
                                         medToRemove = med.name
@@ -211,21 +211,21 @@ struct MedListView: View {
             } message: {
                 Text("Are you sure you want to delete \(userMedToDelete?.name ?? "this medication")? It will be permanently deleted.")
             }
-            .sheet(isPresented: $showFirstDoseSheet) {
-                FirstDoseSheet (
+            .sheet(isPresented: $showScheduleSheet) {
+                ScheduleSheet (
                     medName: pendingStaticMed?.name ?? pendingUserMed?.name ?? "Medication",
                     intervalHours: pendingStaticMed?.intervalHours ?? pendingUserMed?.intervalHours ?? 4,
                     maxDose: pendingStaticMed?.maxDose ?? pendingUserMed?.maxDose ?? 0,
-                    firstDoseDate: $firstDoseDate,
+                    ScheduleDate: $ScheduleDate,
                     onConfirm: {days, times, hasLimit, allowShift in
-                        confirmFirstDose(days: days, times: times, hasLimit: hasLimit, allowShift: allowShift)},
-                    onCancel: cancelFirstDose
+                        confirmSchedule(days: days, times: times, hasLimit: hasLimit, allowShift: allowShift)},
+                    onCancel: cancelSchedule
                 )
             }
         }
     }
     
-    private func confirmFirstDose(days: [Int], times: [Date], hasLimit: Bool, allowShift: Bool) {
+    private func confirmSchedule(days: [Int], times: [Date], hasLimit: Bool, allowShift: Bool) {
         if let med = pendingStaticMed {
             addStaticMedToActive(med, scheduleDays: days, scheduleTimes: times, hasLimit: hasLimit, allowShift: allowShift)
             showToastMessage("Added \(med.name)")
@@ -235,13 +235,13 @@ struct MedListView: View {
             showToastMessage("Added \(med.name)")
             pendingUserMed = nil
         }
-        showFirstDoseSheet = false
+        showScheduleSheet = false
     }
     
-    private func cancelFirstDose() {
+    private func cancelSchedule() {
         pendingStaticMed = nil
         pendingUserMed = nil
-        showFirstDoseSheet = false
+        showScheduleSheet = false
     }
     
     private func showToastMessage (_ message: String) {

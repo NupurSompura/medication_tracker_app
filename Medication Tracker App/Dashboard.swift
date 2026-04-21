@@ -43,16 +43,48 @@ struct Dashboard: View {
     
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing:24) {
-                    StreakChartView()
-                        .padding(.top, 4)
-                    
-                    // added schedule summary per medication
-                    if !activeMeds.isEmpty {
-                        Text("\(activeMeds.count) Medication\(activeMeds.count == 1 ? "" : "s") Active")
-                            .appFont(weight: .bold)
-                            .padding(.horizontal, 20)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing:24) {
+                        StreakChartView()
+                            .padding(.top, 4)
+                        
+                        // added schedule summary per medication
+                        if !activeMeds.isEmpty {
+                            Text("\(activeMeds.count) Medication\(activeMeds.count == 1 ? "" : "s") Active")
+                                .appFont(weight: .bold)
+                                .padding(.horizontal, 20)
+                                .padding(.vertical, 6)
+                                .background (
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .fill(Color.accentColor.opacity(0.20))
+                                )
+                                .overlay (
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .stroke (
+                                            Color.accentColor.opacity(0.35),
+                                            lineWidth: 1)
+                                )
+                                .foregroundColor(Color.accentColor)
+                                .frame(maxWidth: .infinity, alignment: .center)
+                                .padding(.top, 10)
+                        }
+                        
+                        // if nothing is overdue or due soon (within the hour)
+                        if dueSoon.isEmpty && overdue.isEmpty {
+                            VStack(spacing: 8) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundColor(.green)
+                                    .font(.largeTitle)
+                                Text("You're all caught up!")
+                                    .appFont(weight: .semibold)
+    //                                .foregroundColor(.secondary)
+                                Text("No medications due in the next hour.")
+                                    .appFont()
+                                    .foregroundColor(.secondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .padding(.horizontal, 14)
                             .padding(.vertical, 6)
                             .background (
                                 RoundedRectangle(cornerRadius: 10)
@@ -64,86 +96,65 @@ struct Dashboard: View {
                                         Color.accentColor.opacity(0.35),
                                         lineWidth: 1)
                             )
-                            .foregroundColor(Color.accentColor)
-                            .frame(maxWidth: .infinity, alignment: .center)
+                            .frame(maxWidth: .infinity)
                             .padding(.top, 10)
+                        } else {
+                            // Overdue section
+                            if !overdue.isEmpty {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    HStack {
+                                        Image(systemName: "exclamationmark.circle.fill")
+                                            .foregroundColor(.red)
+                                        Text("Overdue")
+                                            .appFont(weight: .semibold)
+                                            .foregroundColor(.red)
+                                    }
+                                    ForEach(overdue) { med in
+                                        NavigationLink(destination: MedDetailView(activeMedication: med)) {
+                                            DashboardCard(activeMed: med, color: .red)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .id(med.id.uuidString)
+                                    }
+                                }
+                            }
+                            // due soon section
+                            if !dueSoon.isEmpty {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    HStack {
+                                        Image(systemName: "clock.fill")
+                                            .foregroundColor(.yellow)
+                                        Text("Due Soon")
+                                            .appFont(weight: .semibold)
+                                            .foregroundColor(.secondary)
+                                    }
+                                    ForEach(dueSoon) { med in
+                                        NavigationLink(destination: MedDetailView(activeMedication: med)) {
+                                            DashboardCard(activeMed: med, color: .yellow)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .id(med.id.uuidString)
+                                    }
+                                }
+                            }
+                        }
                     }
-                    
-                    // if nothing is overdue or due soon (within the hour)
-                    if dueSoon.isEmpty && overdue.isEmpty {
-                        VStack(spacing: 8) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundColor(.green)
-                                .font(.largeTitle)
-                            Text("You're all caught up!")
-                                .appFont(weight: .semibold)
-//                                .foregroundColor(.secondary)
-                            Text("No medications due in the next hour.")
-                                .appFont()
-                                .foregroundColor(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 6)
-                        .background (
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(Color.accentColor.opacity(0.20))
-                        )
-                        .overlay (
-                            RoundedRectangle(cornerRadius: 10)
-                                .stroke (
-                                    Color.accentColor.opacity(0.35),
-                                    lineWidth: 1)
-                        )
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 10)
-                    } else {
-                        // Overdue section
-                        if !overdue.isEmpty {
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack {
-                                    Image(systemName: "exclamationmark.circle.fill")
-                                        .foregroundColor(.red)
-                                    Text("Overdue")
-                                        .appFont(weight: .semibold)
-                                        .foregroundColor(.red)
-                                }
-                                ForEach(overdue) { med in
-                                    NavigationLink(destination: MedDetailView(activeMedication: med)) {
-                                        DashboardCard(activeMed: med, color: .red)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                        // due soon section
-                        if !dueSoon.isEmpty {
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack {
-                                    Image(systemName: "clock.fill")
-                                        .foregroundColor(.yellow)
-                                    Text("Due Soon")
-                                        .appFont(weight: .semibold)
-                                        .foregroundColor(.secondary)
-                                }
-                                ForEach(dueSoon) { med in
-                                    NavigationLink(destination: MedDetailView(activeMedication: med)) {
-                                        DashboardCard(activeMed: med, color: .yellow)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
+                    .padding(.horizontal)
+                    .padding(.top)
+                }
+                .navigationTitle("Dashboard")
+                .padding(.horizontal)
+                .appFont(weight: .semibold)
+                .onReceive(timer) { _ in
+                    _ = activeMeds.count
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .TapMedicationNotification)) { notification in
+                    if let medID = notification.userInfo?["medID"] as? String {
+                        withAnimation {
+                            proxy.scrollTo(medID, anchor: .center)
                         }
                     }
                 }
-                .padding(.horizontal)
-                .padding(.top)
-            }
-            .navigationTitle("Dashboard")
-            .padding(.horizontal)
-            .appFont(weight: .semibold)
-            .onReceive(timer) { _ in
-                _ = activeMeds.count
             }
         }
     }
@@ -446,8 +457,14 @@ struct DashboardCard: View {
     }
     
     private func deleteActiveMed() {
-        NotificationManager.cancelNotification(for: activeMed)
-        context.delete(activeMed)
+        let id = activeMed.id
+        let descriptor = FetchDescriptor<ActiveMedication>(
+            predicate: #Predicate {$0.id == id}
+        )
+        if let live = try? context.fetch(descriptor).first {
+            NotificationManager.cancelNotification(for: activeMed)
+            context.delete(live)
+        }
     }
 }
 

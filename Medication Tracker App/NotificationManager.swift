@@ -20,6 +20,7 @@ struct NotificationManager {
             content.body = "Take your medicine on time!"
             content.sound = UNNotificationSound.default
             content.interruptionLevel = .timeSensitive
+            content.userInfo = ["medID": med.id.uuidString]
             
             let trigger = UNTimeIntervalNotificationTrigger (
                 timeInterval: Double(med.intervalHours) * 60,
@@ -49,6 +50,7 @@ struct NotificationManager {
                     content.body = "Take your medicine on time!"
                     content.sound = UNNotificationSound.default
                     content.interruptionLevel = .timeSensitive
+                    content.userInfo = ["medID": med.id.uuidString]
                     
                     var components = DateComponents()
                     components.weekday = day + 1
@@ -87,6 +89,7 @@ struct NotificationManager {
             content.body = "Take your medicine on time!"
             content.sound = UNNotificationSound.default
             content.interruptionLevel = .timeSensitive
+            content.userInfo = ["medID": med.id.uuidString]
             
             let trigger = UNTimeIntervalNotificationTrigger(
                 timeInterval: Double(med.intervalHours) * 3600,
@@ -120,7 +123,7 @@ struct NotificationManager {
             }
         }
         
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [med.id.uuidString])
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
         print("Notification for \(med.name) cancelled")
     }
     

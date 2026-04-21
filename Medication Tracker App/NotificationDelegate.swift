@@ -20,7 +20,20 @@ class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     // handle notification banner
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
         print("User tapped notification: \(response.notification.request.identifier)")
-        completionHandler()
+        if let medID = response.notification.request.content.userInfo["medID"] as? String {
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(
+                    name: .TapMedicationNotification,
+                    object: nil,
+                    userInfo: ["medID": medID]
+                )
+            }
         }
+        completionHandler()
     }
+}
+
+extension Notification.Name {
+    static let TapMedicationNotification = Notification.Name("TapMedicationNotification")
+}
 

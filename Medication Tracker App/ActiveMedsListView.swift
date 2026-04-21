@@ -39,6 +39,7 @@ struct ActiveMedsListView: View {
                                     ActiveMedCard(activeMed: med)
                                 }
                                 .buttonStyle(.plain)
+                                .id(med.id.uuidString)
                             }
                         }
                         .padding(.horizontal)
@@ -423,8 +424,14 @@ struct ActiveMedCard: View {
     }
     
     private func deleteActiveMed() {
-        NotificationManager.cancelNotification(for: activeMed)
-        context.delete(activeMed)
+        let id = activeMed.id
+        let descriptor = FetchDescriptor<ActiveMedication>(
+            predicate: #Predicate {$0.id == id}
+        )
+        if let live = try? context.fetch(descriptor).first {
+            NotificationManager.cancelNotification(for: activeMed)
+            context.delete(live)
+        }
     }
     
 }
