@@ -17,9 +17,28 @@ struct NotificationManager {
         UserDefaults.standard.bool(forKey: "reminderSound")
     }
     
+    private static var leadTimeMinutes: Int {
+        UserDefaults.standard.integer(forKey: "reminderLeadTime")
+    }
+    
+    private static func applyLeadTime(to components: DateComponents) -> DateComponents {
+        guard leadTimeMinutes > 0 else { return components }
+        var adjusted = DateComponents()
+        adjusted.weekday = components.weekday
+        let totalMinutes = (components.hour ?? 0) * 60 + (components.minute ?? 0) - leadTimeMinutes
+        adjusted.hour = ((totalMinutes / 60) + 24) % 24
+        adjusted.minute = ((totalMinutes % 60) + 60) % 60
+        return adjusted
+    }
+    
     // schedule a repeating notification
     static func scheduleNotification(for med: ActiveMedication, testMode: Bool = false) {
         cancelNotification(for: med)
+        
+        guard remindersEnabled else {
+            print("Reminders disabled, skipping notification for \(med.name)")
+            return
+        }
         
         if testMode {
             // testmode: fires every intervalHours
@@ -65,8 +84,10 @@ struct NotificationManager {
                     components.hour = timeComponents.hour
                     components.minute = timeComponents.minute
                     
+                    let adjustedComponents = applyLeadTime(to: components)
+                    
                     let trigger = UNCalendarNotificationTrigger (
-                        dateMatching: components,
+                        dateMatching: adjustedComponents,
                         repeats: true
                     )
                     
@@ -84,7 +105,7 @@ struct NotificationManager {
                             print("Error scheduling notification: \(error)")
                         }
                         else {
-                            print("Notification set for \(med.name) — day \(day) at \(timeComponents.hour ?? 0):\(String(format: "%02d", timeComponents.minute ?? 0))")
+                            print("Notification set for \(med.name) — day \(day) at \(adjustedComponents.hour ?? 0):\(String(format: "%02d", adjustedComponents.minute ?? 0))")
                         }
                     }
                 }
@@ -100,7 +121,7 @@ struct NotificationManager {
             content.userInfo = ["medID": med.id.uuidString]
             
             let trigger = UNTimeIntervalNotificationTrigger(
-                timeInterval: Double(med.intervalHours) * 3600,
+                timeInterval: max(60, Double(med.intervalHours) * 3600 - Double(leadTimeMinutes) * 60),
                 repeats: true
             )
             

@@ -12,6 +12,8 @@ struct SettingsView: View {
     
     @AppStorage("reminderEnabled") private var remindersEnabled = true
     @AppStorage("reminderSound") private var reminderSound = true
+    @AppStorage("snoozeDuration") private var snoozeDuration: Int = 5
+    @AppStorage("reminderLeadTime") private var reminderLeadTime: Int = 0
     @AppStorage("selectedTheme") private var themes = "system"
     @AppStorage("fontSize") private var fontSize: Double = 17.0
     
@@ -32,15 +34,67 @@ struct SettingsView: View {
                     Toggle("Play Sound", isOn: $reminderSound)
                         .appFont()
                         .tint(.accentColor)
+                    
+                    HStack {
+                        Text("Snooze Duration")
+                            .appFont()
+                        Spacer()
+                        Menu {
+                            Button("5 min") { snoozeDuration = 5 }
+                            Button("10 min") { snoozeDuration = 10 }
+                            Button("15 min") { snoozeDuration = 15 }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text("\(snoozeDuration) min")
+                            .appFont(weight: .medium)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.caption)
+                            }
+                            .foregroundColor(.accentColor)
+                        }
+                    }
+                    
+                    HStack {
+                        Text("Remind Me")
+                            .appFont()
+                        Spacer()
+                        Menu {
+                            Button("At dose time") { reminderLeadTime = 0 }
+                            Button("5 min before") { reminderLeadTime = 5 }
+                            Button("10 min before") { reminderLeadTime = 10 }
+                            Button("15 min before") { reminderLeadTime = 15 }
+                            Button("30 min before") { reminderLeadTime = 30 }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(reminderLeadTime == 0 ? "At dose time" : "\(reminderLeadTime) min before")
+                                    .appFont(weight: .medium)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.caption)
+                            }
+                            .foregroundColor(.accentColor)
+                        }
+                    }
                 }
                 
                 Section(header: Text("Appearance").appFont(weight: .semibold)) {
-                    Picker("Theme", selection: $themes) {
-                        Text("System").tag("system").appFont()
-                        Text("Light").tag("light").appFont()
-                        Text("Dark").tag("dark").appFont()
+                    HStack {
+                        Text("Theme")
+                            .appFont()
+                        Spacer()
+                        Menu {
+                            Button("System") {themes = "system"}
+                            Button("Light") {themes = "light"}
+                            Button("Dark") {themes = "dark"}
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(themes.capitalized)
+                                    .appFont(weight: .medium)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.caption)
+                            }
+                            .foregroundColor(.accentColor)
+                        }
                     }
-                    .appFont()
                 }
                 Section(header: Text("Font Size").appFont(weight: .semibold)) {
                     VStack(alignment: .leading, spacing: 10) {
@@ -62,7 +116,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .appFont(weight: .semibold)
-            .onChange(of: remindersEnabled, ) { oldChange, newChange in
+            .onChange(of: remindersEnabled) { oldChange, newChange in
                 if !newChange {
                     NotificationManager.cancelAll()
                 }
