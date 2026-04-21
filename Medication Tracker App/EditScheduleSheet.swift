@@ -252,7 +252,8 @@ struct EditScheduleSheet: View {
         
         do {
             try context.save()
-            print("Schedule updated. Next dose: \(activeMed.nextDose?.formatted(date: .abbreviated, time: .shortened) ?? "nil")")
+            print("Schedule updated")
+            NotificationManager.scheduleNotification(for: activeMed)
         } catch {
             print("Save failed: \(error)")
         }

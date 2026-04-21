@@ -415,7 +415,8 @@ struct ActiveMedCard: View {
         
         do {
             try context.save()
-            print("Schedule shifted by \(minutes) minutes, next dose: \(live.nextDose?.formatted(date: .abbreviated, time: .shortened) ?? "nil")")
+            print("Schedule shifted by \(minutes) minutes")
+            NotificationManager.scheduleNotification(for: live) // cancel old notif and reschedule
         } catch {
             print("Shift save failed: \(error)")
         }

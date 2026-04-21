@@ -438,7 +438,8 @@ struct DashboardCard: View {
         
         do {
             try context.save()
-            print("Schedule shifted by \(minutes) minutes, next dose: \(live.nextDose?.formatted(date: .abbreviated, time: .shortened) ?? "nil")")
+            print("Schedule shifted by \(minutes) minutes")
+            NotificationManager.scheduleNotification(for: live) //reschedule notifications to match match new shifted times
         } catch {
             print("Shift save failed: \(error)")
         }

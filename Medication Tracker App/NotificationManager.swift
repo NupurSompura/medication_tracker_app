@@ -116,7 +116,7 @@ struct NotificationManager {
         //cancel all identifiers
         for (index, _) in med.scheduleTimes.enumerated() {
             for day in med.scheduleDays {
-                identifiers.append("\(med.id.uuidString)_\(index)_\(day)")
+                identifiers.append("\(med.id.uuidString)-day\(day)-time\(index)")
             }
         }
         
