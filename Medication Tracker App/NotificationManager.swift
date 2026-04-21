@@ -9,6 +9,14 @@ import UserNotifications
 
 struct NotificationManager {
     
+    // user settings
+    private static var remindersEnabled: Bool {
+        UserDefaults.standard.bool(forKey: "reminderEnabled")
+    }
+    private static var soundEnabled: Bool {
+        UserDefaults.standard.bool(forKey: "reminderSound")
+    }
+    
     // schedule a repeating notification
     static func scheduleNotification(for med: ActiveMedication, testMode: Bool = false) {
         cancelNotification(for: med)
@@ -18,7 +26,7 @@ struct NotificationManager {
             let content = UNMutableNotificationContent()
             content.title = "Take \(med.name)"
             content.body = "Take your medicine on time!"
-            content.sound = UNNotificationSound.default
+            content.sound = soundEnabled ? UNNotificationSound.default : nil
             content.interruptionLevel = .timeSensitive
             content.userInfo = ["medID": med.id.uuidString]
             
@@ -48,7 +56,7 @@ struct NotificationManager {
                     let content = UNMutableNotificationContent()
                     content.title = "Take \(med.name)"
                     content.body = "Take your medicine on time!"
-                    content.sound = UNNotificationSound.default
+                    content.sound = soundEnabled ? UNNotificationSound.default : nil
                     content.interruptionLevel = .timeSensitive
                     content.userInfo = ["medID": med.id.uuidString]
                     
@@ -87,7 +95,7 @@ struct NotificationManager {
             let content = UNMutableNotificationContent()
             content.title = "Take \(med.name)"
             content.body = "Take your medicine on time!"
-            content.sound = UNNotificationSound.default
+            content.sound = soundEnabled ? UNNotificationSound.default : nil
             content.interruptionLevel = .timeSensitive
             content.userInfo = ["medID": med.id.uuidString]
             

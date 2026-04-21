@@ -12,7 +12,6 @@ struct SettingsView: View {
     
     @AppStorage("reminderEnabled") private var remindersEnabled = true
     @AppStorage("reminderSound") private var reminderSound = true
-    @AppStorage("vibrationEnabled") private var vibrationEnabled = true
     @AppStorage("selectedTheme") private var themes = "system"
     @AppStorage("fontSize") private var fontSize: Double = 17.0
     
@@ -31,9 +30,6 @@ struct SettingsView: View {
                         .appFont()
                         .tint(.accentColor)
                     Toggle("Play Sound", isOn: $reminderSound)
-                        .appFont()
-                        .tint(.accentColor)
-                    Toggle("Vibration", isOn: $vibrationEnabled)
                         .appFont()
                         .tint(.accentColor)
                 }
@@ -66,6 +62,11 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .appFont(weight: .semibold)
+            .onChange(of: remindersEnabled, ) { oldChange, newChange in
+                if !newChange {
+                    NotificationManager.cancelAll()
+                }
+            }
         }
     }
 }
