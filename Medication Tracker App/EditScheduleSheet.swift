@@ -212,7 +212,7 @@ struct EditScheduleSheet: View {
                         Toggle("Allow Schedule Shifting", isOn: $allowShift)
                             .appFont()
                             .tint(.accentColor)
-                        Text("If you take a dose early or late (30 mins), you'll be asked if you'd like to shift your future scheduled times to match.")
+                        Text("If you take a dose early or late, you'll be asked if you'd like to shift your future scheduled times to match.")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }

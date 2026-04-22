@@ -14,6 +14,7 @@ struct SettingsView: View {
     @AppStorage("reminderSound") private var reminderSound = true
     @AppStorage("snoozeDuration") private var snoozeDuration: Int = 5
     @AppStorage("reminderLeadTime") private var reminderLeadTime: Int = 0
+    @AppStorage("shiftThreshold") private var shiftThreshold: Int = 30
     @AppStorage("selectedTheme") private var themes = "system"
     @AppStorage("fontSize") private var fontSize: Double = 17.0
     
@@ -67,6 +68,27 @@ struct SettingsView: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Text(reminderLeadTime == 0 ? "At dose time" : "\(reminderLeadTime) min before")
+                                    .appFont(weight: .medium)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.caption)
+                            }
+                            .foregroundColor(.accentColor)
+                        }
+                    }
+                    
+                    HStack {
+                        Text("Shift Schedule After")
+                            .appFont()
+                        Spacer()
+                        Menu {
+                            Button("5 min") {shiftThreshold = 5}
+                            Button("10 min") {shiftThreshold = 10}
+                            Button("15 min") {shiftThreshold = 15}
+                            Button("30 min") {shiftThreshold = 30}
+                            Button("1 hour") {shiftThreshold = 60}
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(shiftThreshold >= 60 ? "1 hr late" : "\(shiftThreshold) min late")
                                     .appFont(weight: .medium)
                                 Image(systemName: "chevron.up.chevron.down")
                                     .font(.caption)

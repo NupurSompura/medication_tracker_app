@@ -71,6 +71,8 @@ struct ActiveMedCard: View {
     @State private var shiftTime: Int = 0
     @State private var previousNextDose: Date? = nil
     
+    @AppStorage("shiftThreshold") private var shiftThreshold: Int = 30
+    
     // Undo Buffer
     @State private var showUndoBar: Bool = false
     @State private var undoProgress: Double = 0.0
@@ -301,7 +303,7 @@ struct ActiveMedCard: View {
         let scheduled = live.nextDose ?? now
         let diffTime = Int(now.timeIntervalSince(scheduled) / 60)
         
-        if live.allowShift && abs(diffTime) > 30 {
+        if live.allowShift && abs(diffTime) > shiftThreshold {
             shiftTime = diffTime
             previousNextDose = live.nextDose
         }
@@ -328,7 +330,7 @@ struct ActiveMedCard: View {
         guard let live = pendingLive else { return }
         pendingLive = nil
         
-        if live.allowShift && abs(shiftTime) > 30 {
+        if live.allowShift && abs(shiftTime) > shiftThreshold {
             showShiftAlert = true
         } else {
             logAndAdvance(live: live)
