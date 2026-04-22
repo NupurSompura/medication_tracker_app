@@ -48,6 +48,7 @@ struct NotificationManager {
             content.sound = soundEnabled ? UNNotificationSound.default : nil
             content.interruptionLevel = .timeSensitive
             content.userInfo = ["medID": med.id.uuidString]
+            content.categoryIdentifier = "MEDICATION_REMINDER"
             
             let trigger = UNTimeIntervalNotificationTrigger (
                 timeInterval: Double(med.intervalHours) * 60,
@@ -78,6 +79,7 @@ struct NotificationManager {
                     content.sound = soundEnabled ? UNNotificationSound.default : nil
                     content.interruptionLevel = .timeSensitive
                     content.userInfo = ["medID": med.id.uuidString]
+                    content.categoryIdentifier = "MEDICATION_REMINDER"
                     
                     var components = DateComponents()
                     components.weekday = day + 1
@@ -119,6 +121,7 @@ struct NotificationManager {
             content.sound = soundEnabled ? UNNotificationSound.default : nil
             content.interruptionLevel = .timeSensitive
             content.userInfo = ["medID": med.id.uuidString]
+            content.categoryIdentifier = "MEDICATION_REMINDER"
             
             let trigger = UNTimeIntervalNotificationTrigger(
                 timeInterval: max(60, Double(med.intervalHours) * 3600 - Double(leadTimeMinutes) * 60),
@@ -137,6 +140,50 @@ struct NotificationManager {
                 } else {
                     print("Fallback notification scheduled every \(med.intervalHours) hours")
                 }
+            }
+        }
+    }
+    
+    static func registerNotificationCategories() {
+        let snoozeAction = UNNotificationAction(
+            identifier: "SNOOZE", title: "Snooze", options: []
+        )
+        
+        let medicationCategory = UNNotificationCategory(
+            identifier: "MEDICATION_REMINDER", actions: [snoozeAction], intentIdentifiers: [], options: []
+        )
+        UNUserNotificationCenter.current().setNotificationCategories([medicationCategory])
+    }
+    
+    static func scheduleSnoozeNotification(for medID: String, medName: String) {
+        let snoozeDuration = UserDefaults.standard.integer(forKey: "snoozeDuration")
+        let delay = snoozeDuration > 0 ? snoozeDuration: 5
+        
+        let content = UNMutableNotificationContent()
+        content.title = "Take \(medName)"
+        content.body = "Snoozed Reminder - take your medicine"
+        content.sound = soundEnabled ? UNNotificationSound.default : nil
+        content.interruptionLevel = .timeSensitive
+        content.userInfo = ["medID": medID]
+        content.categoryIdentifier = "MEDICATION_REMINDER"
+        
+        let trigger = UNTimeIntervalNotificationTrigger(
+            timeInterval: Double(delay) * 60, repeats: false
+        )
+        
+        let identifer = "\(medID)-snooze"
+        
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifer])
+        
+        let request = UNNotificationRequest(
+            identifier: identifer, content: content, trigger: trigger
+        )
+        
+        UNUserNotificationCenter.current().add(request) { error in
+            if let error = error {
+                print("Error Scheduling Snooze: \(error.localizedDescription)")
+            } else {
+                print("Snooze Scheduled for \(medName) in \(delay) minutes")
             }
         }
     }

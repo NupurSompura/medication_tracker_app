@@ -17,7 +17,7 @@ struct Medication_Tracker_AppApp: App {
     @Query private var activeMeds: [ActiveMedication]
     
     init() {
-        
+        NotificationManager.registerNotificationCategories()
         // assign delegate before permission
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge, .criticalAlert]) {

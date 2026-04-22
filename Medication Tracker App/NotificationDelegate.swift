@@ -19,14 +19,26 @@ class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     
     // handle notification banner
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-        print("User tapped notification: \(response.notification.request.identifier)")
-        if let medID = response.notification.request.content.userInfo["medID"] as? String {
-            DispatchQueue.main.async {
-                NotificationCenter.default.post(
-                    name: .TapMedicationNotification,
-                    object: nil,
-                    userInfo: ["medID": medID]
-                )
+        let userInfo = response.notification.request.content.userInfo
+//        print("User tapped notification: \(response.notification.request.identifier)")
+        let medID = userInfo["medID"] as? String
+        let medName = response.notification.request.content.title.replacingOccurrences(of: "Take", with: "")
+        
+        switch response.actionIdentifier {
+        case "SNOOZE":
+            if let medID = medID {
+                NotificationManager.scheduleSnoozeNotification(for: medID, medName: medName)
+                print("Snoozed notification for \(medName)")
+            }
+        default:
+            if let medID = medID {
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(
+                        name: .TapMedicationNotification,
+                        object: nil,
+                        userInfo: ["medID": medID]
+                    )
+                }
             }
         }
         completionHandler()
