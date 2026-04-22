@@ -301,9 +301,11 @@ struct ActiveMedCard: View {
         
         let now = Date()
         let scheduled = live.nextDose ?? now
+        let leadTime = UserDefaults.standard.integer(forKey: "reminderLeadTime")
         let diffTime = Int(now.timeIntervalSince(scheduled) / 60)
+        let adjustedDiff = diffTime + leadTime
         
-        if live.allowShift && abs(diffTime) > shiftThreshold {
+        if live.allowShift && abs(adjustedDiff) > shiftThreshold {
             shiftTime = diffTime
             previousNextDose = live.nextDose
         }
