@@ -12,44 +12,66 @@ struct UserProfileView: View {
     
     @AppStorage("name") private var name = ""
     @AppStorage("email") private var email = ""
-    @AppStorage("age") private var age = 25
+    @AppStorage("age") private var age = 21
     @AppStorage("gender") private var gender = ""
+    
+    @State private var isEditing = false
     
     var body: some View {
         NavigationStack {
             Form {
                 Section(header: Text("Personal Information").appFont(weight: .semibold)) {
                     HStack {
-                        Text("Name")
-                            .appFont()
+                        Text("Name").appFont()
                         Spacer()
-                        Text(name)
-                            .appFont()
-                            .foregroundColor(.secondary)
+                        if isEditing {
+                            TextField("Name", text: $name)
+                                .appFont()
+                                .foregroundColor(.secondary)
+                                .multilineTextAlignment(.trailing)
+                        } else {
+                            Text(name).appFont().foregroundColor(.secondary)
+                        }
                     }
                     HStack {
                         Text("Email")
                             .appFont()
                         Spacer()
-                        Text(email)
-                            .appFont()
-                            .foregroundColor(.secondary)
+                        if isEditing {
+                            TextField("Email", text: $email)
+                                .appFont()
+                                .foregroundColor(.secondary)
+                                .multilineTextAlignment(.trailing)
+                                .keyboardType(.emailAddress)
+                                .autocapitalization(.none)
+                        } else {
+                            Text(email).appFont().foregroundColor(.secondary)
+                        }
                     }
                     HStack {
                         Text("Age")
                             .appFont()
                         Spacer()
-                        Text("\(age)")
-                            .appFont()
-                            .foregroundColor(.secondary)
+                        if isEditing {
+                            Stepper("\(age)", value: $age, in: 1...120)
+                                .appFont()
+                                .foregroundColor(.secondary)
+                        } else {
+                            Text("\(age)").appFont().foregroundColor(.secondary)
+                        }
                     }
                     HStack {
                         Text("Gender")
                             .appFont()
                         Spacer()
-                        Text(gender)
-                            .appFont()
-                            .foregroundColor(.secondary)
+                        if isEditing {
+                            TextField("Gender", text: $gender)
+                                .appFont()
+                                .foregroundColor(.secondary)
+                                .multilineTextAlignment(.trailing)
+                        } else {
+                            Text(gender).appFont().foregroundColor(.secondary)
+                        }
                     }
                     
                 }
@@ -64,6 +86,14 @@ struct UserProfileView: View {
             }
             .navigationTitle("User Profile")
             .appFont(weight: .semibold)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(isEditing ? "Done" : "Edit") {
+                        isEditing.toggle()
+                    }
+                    .appFont(weight: .semibold)
+                }
+            }
         }
     }
 }

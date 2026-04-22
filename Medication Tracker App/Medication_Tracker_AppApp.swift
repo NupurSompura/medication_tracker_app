@@ -40,16 +40,16 @@ struct Medication_Tracker_AppApp: App {
         
         let defaults = UserDefaults.standard
         if defaults.string(forKey: "name") == nil {
-            defaults.set("Pacific Tiger", forKey: "name")
+            defaults.set("Your Name", forKey: "name")
         }
         if defaults.string(forKey: "email") == nil {
-            defaults.set("p_tiger@u.pacific.edu" , forKey: "email")
+            defaults.set("your@email.com" , forKey: "email")
         }
         if defaults.integer(forKey: "age") == 0 {
             defaults.set(21 , forKey: "age")
         }
         if defaults.string(forKey: "gender") == nil {
-            defaults.set("Tiger" , forKey: "gender")
+            defaults.set("" , forKey: "gender")
         }
     }
 
