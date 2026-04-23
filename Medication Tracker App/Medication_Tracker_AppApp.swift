@@ -51,6 +51,15 @@ struct Medication_Tracker_AppApp: App {
         if defaults.string(forKey: "gender") == nil {
             defaults.set("" , forKey: "gender")
         }
+        
+        if !defaults.bool(forKey: "reminderEnabledSet") {
+            defaults.set(true, forKey: "reminderEnabled")
+            defaults.set(true, forKey: "reminderSound")
+            defaults.set(5, forKey: "snoozeDuration")
+            defaults.set(0, forKey: "reminderLeadTime")
+            defaults.set(30, forKey: "shiftThreshold")
+            defaults.set(true, forKey: "reminderEnabledSet")
+        }
     }
 
     var body: some Scene {
