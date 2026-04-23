@@ -68,6 +68,7 @@ struct ActiveMedCard: View {
     
     // Shift Tracker
     @State private var showShiftAlert: Bool = false
+    @State private var showDeleteAlert: Bool = false
     @State private var shiftTime: Int = 0
     @State private var previousNextDose: Date? = nil
     
@@ -225,7 +226,7 @@ struct ActiveMedCard: View {
                         .tint(.green)
                         Spacer()
                         Button {
-                            deleteActiveMed()
+                            showDeleteAlert = true
                         } label: {
                             Text("Delete")
                                 .appFont(weight: .semibold)
@@ -284,6 +285,14 @@ struct ActiveMedCard: View {
         } message: {
             Text("You took this dose \(shiftDescription) than scheduled. Would you like to shift all your scheduled times to match?")
                 .appFont()
+        }
+        .alert("Delete Medication", isPresented: $showDeleteAlert) {
+            Button("Delte", role: .destructive) {
+                deleteActiveMed()
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Are you sure you want to delete \(activeMed.name) from your Active Medications? All Scheduled notification will also be deleted.")
         }
     }
     
