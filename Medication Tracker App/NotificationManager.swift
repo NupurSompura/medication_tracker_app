@@ -21,6 +21,10 @@ struct NotificationManager {
         UserDefaults.standard.integer(forKey: "reminderLeadTime")
     }
     
+    private static var playOnSilent: Bool {
+        UserDefaults.standard.bool(forKey: "playOnSilent")
+    }
+    
     private static func applyLeadTime(to components: DateComponents) -> DateComponents {
         guard leadTimeMinutes > 0 else { return components }
         var adjusted = DateComponents()
@@ -45,7 +49,11 @@ struct NotificationManager {
             let content = UNMutableNotificationContent()
             content.title = "Take \(med.name)"
             content.body = "Take your medicine on time!"
-            content.sound = soundEnabled ? UNNotificationSound.default : nil
+            content.sound = soundEnabled
+                ? (playOnSilent
+                   ? UNNotificationSound.defaultCriticalSound(withAudioVolume: 1.0)
+                   : UNNotificationSound(named: UNNotificationSoundName("alarm.wav")))
+            : nil
             content.interruptionLevel = .timeSensitive
             content.userInfo = ["medID": med.id.uuidString]
             content.categoryIdentifier = "MEDICATION_REMINDER"
@@ -76,7 +84,11 @@ struct NotificationManager {
                     let content = UNMutableNotificationContent()
                     content.title = "Take \(med.name)"
                     content.body = "Take your medicine on time!"
-                    content.sound = soundEnabled ? UNNotificationSound.default : nil
+                    content.sound = soundEnabled
+                        ? (playOnSilent
+                           ? UNNotificationSound.defaultCriticalSound(withAudioVolume: 1.0)
+                           : UNNotificationSound(named: UNNotificationSoundName("alarm.wav")))
+                    : nil
                     content.interruptionLevel = .timeSensitive
                     content.userInfo = ["medID": med.id.uuidString]
                     content.categoryIdentifier = "MEDICATION_REMINDER"
@@ -118,7 +130,11 @@ struct NotificationManager {
             let content = UNMutableNotificationContent()
             content.title = "Take \(med.name)"
             content.body = "Take your medicine on time!"
-            content.sound = soundEnabled ? UNNotificationSound.default : nil
+            content.sound = soundEnabled
+                ? (playOnSilent
+                   ? UNNotificationSound.defaultCriticalSound(withAudioVolume: 1.0)
+                   : UNNotificationSound(named: UNNotificationSoundName("alarm.wav")))
+            : nil
             content.interruptionLevel = .timeSensitive
             content.userInfo = ["medID": med.id.uuidString]
             content.categoryIdentifier = "MEDICATION_REMINDER"
@@ -162,7 +178,11 @@ struct NotificationManager {
         let content = UNMutableNotificationContent()
         content.title = "Take \(medName)"
         content.body = "Snoozed Reminder - take your medicine"
-        content.sound = soundEnabled ? UNNotificationSound.default : nil
+        content.sound = soundEnabled
+            ? (playOnSilent
+               ? UNNotificationSound.defaultCriticalSound(withAudioVolume: 1.0)
+               : UNNotificationSound(named: UNNotificationSoundName("alarm.wav")))
+        : nil
         content.interruptionLevel = .timeSensitive
         content.userInfo = ["medID": medID]
         content.categoryIdentifier = "MEDICATION_REMINDER"

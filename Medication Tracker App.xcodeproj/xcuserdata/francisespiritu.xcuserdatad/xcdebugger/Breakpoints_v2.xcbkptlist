@@ -142,6 +142,36 @@
             endingLineNumber = "360"
             landmarkName = "undoTake()"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "B9001CAD-14B2-4BAA-ACCA-BB99F758399F - 20b4d9b118dd245"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "Medication_Tracker_App.DashboardCard.takeMedication() -&gt; ()"
+                  moduleName = "Medication Tracker App.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/francisespiritu/medication_tracker_app/Medication%20Tracker%20App/Dashboard.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "360"
+                  endingLineNumber = "360">
+               </Location>
+               <Location
+                  uuid = "B9001CAD-14B2-4BAA-ACCA-BB99F758399F - fd5fb07dbd9e9f13"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #2 @Sendable (__C.NSTimer) -&gt; () in Medication_Tracker_App.DashboardCard.takeMedication() -&gt; ()"
+                  moduleName = "Medication Tracker App.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/francisespiritu/medication_tracker_app/Medication%20Tracker%20App/Dashboard.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "360"
+                  endingLineNumber = "360">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>
