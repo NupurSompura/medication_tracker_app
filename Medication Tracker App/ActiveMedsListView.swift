@@ -287,12 +287,12 @@ struct ActiveMedCard: View {
                 .appFont()
         }
         .alert("Delete Medication", isPresented: $showDeleteAlert) {
-            Button("Delte", role: .destructive) {
+            Button("Delete", role: .destructive) {
                 deleteActiveMed()
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("Are you sure you want to delete \(activeMed.name) from your Active Medications? All Scheduled notification will also be deleted.")
+            Text("Are you sure you want to delete \(activeMed.name) from your Active Medications? All Scheduled notifications will also be deleted.")
         }
     }
     

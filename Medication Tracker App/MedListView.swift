@@ -195,7 +195,7 @@ struct MedListView: View {
                 }
             } message: {
                 let medName = medToRemove ?? "this medication"
-                Text("Are you sure you want to remove \(medName) from your Active Medications? All Scheduled notification will also be deleted.")
+                Text("Are you sure you want to remove \(medName) from your Active Medications? All Scheduled notifications will also be deleted.")
             }
             .alert("Delete Medication", isPresented: $showDeleteAlert) {
                 Button("Delete", role: .destructive) {
