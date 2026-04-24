@@ -93,7 +93,7 @@ struct MedDetailView: View {
                         .appFont(weight: .bold)
                         .font(.largeTitle)
                     
-                    HStack {
+                    StackLayout {
                         ForEach(type, id: \.self) { t in
                             Text(t)
                                 .appFont()
@@ -187,7 +187,7 @@ struct MedDetailView: View {
                             .foregroundColor(.accentColor)
                         
                         if !scheduleTimes.isEmpty {
-                            HStack(spacing: 12) {
+                            StackLayout(spacing: 12) {
                                 ForEach(scheduleTimes.sorted(), id: \.self) { time in
                                     Text(time.formatted(date: .omitted, time: .shortened))
                                         .appFont()
@@ -272,7 +272,7 @@ struct MedDetailView: View {
             activeMedication: ActiveMedication(
                 name: "Tester",
                 ingredient: ["Ibuprofen", "Paracetamol", "Diclofenac"],
-                type: ["Pain", "Fever", "Sadness"],
+                type: ["Pain", "Fever", "Sadness", "Sadness","Sadness", "Sadness"],
                 dosage: "200–400 mg",
                 intervalHours: 6,
                 maxDose: 4,
@@ -282,7 +282,10 @@ struct MedDetailView: View {
                 scheduleTimes: [
                     Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!,
                     Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: Date())!,
-                    Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: Date())!
+                    Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: Date())!,
+                    Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: Date())!,
+                    Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: Date())!,
+
                 ],
                 nextDose: Date().addingTimeInterval(3600 * 6)
             )

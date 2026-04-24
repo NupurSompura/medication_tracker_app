@@ -141,15 +141,17 @@ struct ActiveMedCard: View {
             }
 
             if !activeMed.scheduleTimes.isEmpty {
-                HStack(spacing: 8) {
-                    ForEach(activeMed.scheduleTimes.sorted(), id: \.self) { time in
-                        Text(time.formatted(date: .omitted, time: .shortened))
-                            .appFont()
-                            .font(.caption)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(cardColor.opacity(0.50))
-                            .cornerRadius(6)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(activeMed.scheduleTimes.sorted(), id: \.self) { time in
+                            Text(time.formatted(date: .omitted, time: .shortened))
+                                .appFont()
+                                .font(.caption)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(cardColor.opacity(0.50))
+                                .cornerRadius(6)
+                        }
                     }
                 }
             }

@@ -155,7 +155,7 @@ struct EditMedView: View {
                 }
                 
                 Section(header: Text("Type").appFont(weight: .semibold)) {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 90))], spacing: 10) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120))], spacing: 10) {
                         ForEach(typeOptions, id: \.self) { option in
                             let isSelected = selectedTypes.contains(option)
                             Button {
@@ -177,6 +177,9 @@ struct EditMedView: View {
                             } label: {
                                 Text(option)
                                     .appFont()
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(nil)
+                                    .fixedSize(horizontal: false, vertical: true)
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 8)
                                     .frame(maxWidth: .infinity)
@@ -209,37 +212,67 @@ struct EditMedView: View {
                     .padding(.vertical, 4)
                     
                     if selectedTypes.contains("Other") {
-                        HStack {
-                            TextField("Enter Custom Type", text: $otherTypeInput)
-                                .appFont()
-                            Button {
-                                let trimmed = otherTypeInput.trimmingCharacters(in: .whitespaces)
-                                if !trimmed.isEmpty && !otherTypes.contains(trimmed) {
-                                    otherTypes.append(trimmed)
-                                    otherTypeInput = ""
-                                }
-                            } label: {
-                                Image(systemName: "plus.circle.fill")
-                                    .foregroundColor(.accentColor)
-                                    .font(.title3)
-                            }
-                            .disabled(otherTypeInput.trimmingCharacters(in: .whitespaces).isEmpty)
-                            .appFont(weight: .semibold)
-                            .buttonStyle(.plain)
-                        }
-                        
-                        ForEach(otherTypes, id: \.self) { custom in
+                        VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text(custom).appFont()
-                                Spacer()
+                                TextField("Enter Custom Type", text: $otherTypeInput)
+                                    .appFont()
                                 Button {
-                                    otherTypes.removeAll { $0 == custom }
+                                    let trimmed = otherTypeInput.trimmingCharacters(in: .whitespaces)
+                                    if !trimmed.isEmpty && !otherTypes.contains(trimmed) {
+                                        withAnimation(.easeInOut) {
+                                            otherTypes.append(trimmed)
+                                        }
+                                        otherTypeInput = ""
+                                    }
                                 } label: {
-                                    Image(systemName: "trash")
-                                        .foregroundColor(.red)
+                                    Image(systemName: "plus.circle.fill")
+                                        .foregroundColor(.accentColor)
+                                        .font(.title3)
                                 }
+                                .disabled(otherTypeInput.trimmingCharacters(in: .whitespaces).isEmpty)
+                                .appFont(weight: .semibold)
                                 .buttonStyle(.plain)
                             }
+                        }
+                        if !otherTypes.isEmpty {
+//                            ScrollView(.horizontal, showsIndicators: false) {
+                                StackLayout(spacing: 8) {
+                                    ForEach(otherTypes, id: \.self) { custom in
+                                        HStack(spacing: 4) {
+                                            Text(custom).appFont()
+                                            Spacer()
+                                            Button {
+                                                withAnimation(.easeInOut) {
+                                                    otherTypes.removeAll { $0 == custom }
+                                                }
+                                            } label: {
+                                                Image(systemName: "xmark.circle.fill")
+                                                    .foregroundColor(.red)
+                                            }
+                                            .buttonStyle(.plain)
+                                        }
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .fill(
+                                                    Color.accentColor.opacity(0.25)
+                                                )
+                                        )
+                                        .foregroundColor(Color.accentColor)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 8)
+                                                .stroke(
+                                                    Color.accentColor,
+                                                    lineWidth: 1
+                                                )
+                                        )
+                                        .transition(.scale.combined(with: .opacity))
+                                    }
+                                }
+                                .padding(.vertical, 4)
+//                            }
+//                            .frame(maxHeight: 120)
                         }
                     }
                 }
@@ -290,7 +323,7 @@ struct EditMedView: View {
     let med = UserMedication(
         name: "Ibuprofen",
         ingredient: ["Ibuprofen"],
-        type: ["Pain", "Fever"],
+        type: ["Pain", "Fever","Throat","Stomach","Congestion"],
         dosage: "400 mg",
         intervalHours: 6,
         maxDose: 4,

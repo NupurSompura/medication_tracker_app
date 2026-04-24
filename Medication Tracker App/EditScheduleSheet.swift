@@ -50,6 +50,12 @@ struct EditScheduleSheet: View {
         return nil
     }
     
+    private func widestDayWidth(font: UIFont = .systemFont(ofSize: 13)) -> CGFloat {
+        let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        let widths = days.map { ($0 as NSString).size(withAttributes: [.font: font]).width }
+        return (widths.max() ?? 0) + 24   // + padding for the chip
+    }
+    
     var body: some View {
         NavigationStack {
             Form {
@@ -77,48 +83,53 @@ struct EditScheduleSheet: View {
                 
                 // Frequency Picker
                 Section {
-                    HStack(spacing: 4) {
-                        ForEach(0..<7) { index in
-                            let isSelected = selectedDays.contains(index)
-                            Button {
-                                if isSelected && selectedDays.count > 1 {
-                                    selectedDays.remove(index)
-                                } else if !isSelected {
-                                    selectedDays.insert(index)
+                    let dayWidth = widestDayWidth(font: UIFont.systemFont(ofSize: 24))
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 4) {
+                            ForEach(0..<7) { index in
+                                let isSelected = selectedDays.contains(index)
+                                Button {
+                                    if isSelected && selectedDays.count > 1 {
+                                        selectedDays.remove(index)
+                                    } else if !isSelected {
+                                        selectedDays.insert(index)
+                                    }
+                                } label: {
+                                    Text(days[index])
+                                        .appFont()
+                                        .font(.caption)
+                                        .lineLimit(1)
+                                        .fixedSize(horizontal: true, vertical: false)
+                                        .frame(width: dayWidth)
+                                        .padding(.vertical, 8)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .fill(
+                                                    isSelected
+                                                    ? Color.accentColor.opacity(0.25)
+                                                    : (colorScheme == .dark
+                                                       ? Color(.secondarySystemBackground)
+                                                       : Color(.systemGray6))
+                                                )
+                                        )
+                                        .foregroundColor(isSelected ? .accentColor : .primary)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .stroke(
+                                                    isSelected
+                                                    ? Color.accentColor
+                                                    : (colorScheme == .dark
+                                                       ? Color.white.opacity(0.20)
+                                                       : Color.gray.opacity(0.30)),
+                                                    lineWidth: 1
+                                                )
+                                        )
                                 }
-                            } label: {
-                                Text(days[index])
-                                    .appFont()
-                                    .font(.caption)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 8)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .fill(
-                                                isSelected
-                                                ? Color.accentColor.opacity(0.25)
-                                                : (colorScheme == .dark
-                                                   ? Color(.secondarySystemBackground)
-                                                   : Color(.systemGray6))
-                                            )
-                                    )
-                                    .foregroundColor(isSelected ? .accentColor : .primary)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .stroke(
-                                                isSelected
-                                                ? Color.accentColor
-                                                : (colorScheme == .dark
-                                                   ? Color.white.opacity(0.20)
-                                                   : Color.gray.opacity(0.30)),
-                                                lineWidth: 1
-                                            )
-                                    )
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
+                        .padding(.vertical, 4)
                     }
-                    .padding(.vertical, 4)
                 } header: {
                     Text("Schedule Days")
                         .appFont(weight: .semibold)
