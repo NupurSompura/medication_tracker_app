@@ -1,7 +1,8 @@
-MedMinder - A Medication Tracker App
+<H1> MedMinder - A Medication Tracker App </H1>
 A SwiftUI + SwiftData iOS application for managing medications, scheduling reminders, adherence tracking, and receiving notifications.
 
-Features:
+<H2> Features: </H2>
+
 - Add, Edit, and Track Medications
 - Create Custom Medications
 - Weekly Schedules and Interval based Reminders
@@ -11,31 +12,54 @@ Features:
 - Custom Fonts (Quicksand)
 - SwiftData Persistence
 
-Requirements:
+<H2> Requirements: </H2>
+
 - Xcode 15 or late
 - iOS 17 or later
 - macOS with Xcode Installed
 - Must have a Apple Account
 - A physical iOS device recommended for testing notifications
 
-How to Run the Project:
+<H2> How to Run the Project: </H2>
+
 1. Clone the repository
+
+    `git clone https://github.com/NupurSompura/medication_tracker_app.git`
+
 2. Open the Project in Xcode
+
+    `Medication Tracker App.xcodeproj`
+
 3. Allow Xcode to resolve package (if needed)
+    - This will happen automatically
 
-If running using Simulator:
-  - Select a Device to Simulate the App
-  - Run the Application (click Play or Run Button)
-  - App will automatically open in Simulator
+<H3> Option A - Run using Simulator: </H3>
 
-If running on a physical Device:
-  - Connect iOS device to MacOS and allow access
-  - Select physical device
-  - Run the Application as before and App will be installed on the device
-  - Device may need to give the Apple Account Access as well as Developer App Access
-  - Once installed, App can be selected like any other
+  1. Select a Device to Simulate the App
+  2. Run the Application (click Play or Run Button)
+  3. App will automatically open in Simulator
 
-After Simulator is Started or App Installed on Physical Device
-First-Time Setup Inside the App
-  - App will ask for permissions of Notifications or Time-sensitive Alerts (say yes for notifications to work)
-  - Notifications will only work on a physical device
+Note: Notifications will not work in the simulator
+
+<H3> Option B - Run on a physical Device: </H3>
+
+  1. Connect iOS device to MacOS
+  2. Trust the device if prompted
+  3. Select physical device as the run target
+  4. Run the Application
+  5. Xcode will install the app on the device
+
+  <H4> You may need to: </H4>
+  
+  - Approve the developer certificate in
+
+      `Settings -> General -> VPN & Device Management`
+  - Allow Xcode to use Apple account for signing
+
+Once installed, App can be selected like any other
+
+<H2> First-Time Setup Inside the App </H2>
+
+  - App will request Notification and Time-Sensitive Alert Permissions
+  - Tap Allow so reminders can function
+  - Custom alarms sounds only play on a physical device
