@@ -8,47 +8,57 @@
 import SwiftUI
 import SwiftData
 
+// Screen for creating a new user medication and saving it into SwiftData.
 struct CreateMedView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
-    @Environment(\.colorScheme) private var colorScheme
-    @EnvironmentObject var fontManager: FontManager
+    @Environment(\.dismiss) private var dismiss // closes the view
+    @Environment(\.modelContext) private var context // SwiftData
+    @Environment(\.colorScheme) private var colorScheme // Light/Dark Themes
+    @EnvironmentObject var fontManager: FontManager // global font
         
-    @State private var name = ""
+    @State private var name = "" // Medication name input
     
+    // Dose input
     // separated int and unit of dosage
     @State private var dosageAmountText: String = ""
     @State private var dosageUnit: String = "mg"
     let unitOptions: [String] = ["mg", "mL", "g", "pill(s)", "tablet(s)", "drop(s)", "spray(s)", "unit(s)"]
     
+    // Active Ingredients
     @State private var ingredientInput = ""
-    @State private var ingredients: [String] = []
+    @State private var ingredients: [String] = [] // List of ingredients
     
-    @State private var selectedTypes: Set<String> = []
-    @State private var otherTypes: [String] = []
+    // Types for categorizing
+    @State private var selectedTypes: Set<String> = [] // Built-in types
+    @State private var otherTypes: [String] = [] // custom types
     @State private var otherTypeInput = ""
     
-    @State private var intervalHours = 8
-    @State private var description = ""
-        
+    // Interval and Description
+    @State private var intervalHours = 8 // hours between doses
+    @State private var description = "" // optional description
+    
+    // Built-in type options
     let typeOptions = ["Pain", "Fever", "Cold", "Flu", "Allergy", "Sleep", "Digestive", "Vitamin", "Other"]
     
+    // Combines built‑in types + custom types
     var finalTypes: [String] {
         var types = Array(selectedTypes).filter { $0 != "Other" }
         types.append(contentsOf: otherTypes)
         return types
     }
     
+    // Maximum number of doses per day based on interval
     var calculatedMaxDose: Int {
         guard intervalHours > 0 else { return 0 }
         return 24 / intervalHours
     }
     
+    // Maximum total units per day (maxDose × amount)
     var calculatedMaxUnit: Int {
         let amount = Int(dosageAmountText) ?? 0
         return calculatedMaxDose * amount
     }
     
+    // Converts dosage text to integer
     var dosageAmount: Int {
         Int(dosageAmountText) ?? 0
     }
@@ -56,9 +66,11 @@ struct CreateMedView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Medication Details Section
                 Section(header: Text("Medication Details").appFont(weight: .semibold)) {
-                    TextField("Name", text: $name).appFont()
+                    TextField("Name", text: $name).appFont() // Name input
                     
+                    // Dosage input: amount + unit picker
                     HStack {
                         TextField("Amount", text: $dosageAmountText)
                             .keyboardType(.numberPad)
@@ -71,14 +83,18 @@ struct CreateMedView: View {
                         .pickerStyle(.menu)
                     }
                     
+                    // Interval stepper (1–24 hours)
                     Stepper("Every \(intervalHours) hours",
                             value: $intervalHours,
                             in: 1...24).appFont()
                     
+                    // Optional Description
                     TextField("Description (optional)", text: $description).appFont()
                 }
                 
+                // Active Ingredients Section
                 Section(header: Text("Active Ingredients").appFont(weight: .semibold)) {
+                    // Input field + add button
                     HStack {
                         TextField("Add ingredients (e.g. Ibuprofen", text: $ingredientInput).appFont()
                         Button {
@@ -97,6 +113,7 @@ struct CreateMedView: View {
                         .appFont(weight: .semibold)
                     }
                     
+                    // List of added ingredients
                     if !ingredients.isEmpty {
                         ForEach(ingredients, id: \.self) { ingredient in
                             HStack {
@@ -114,11 +131,14 @@ struct CreateMedView: View {
                     }
                 }
                 
+                // Type Section
                 Section(header: Text("Type").appFont(weight: .semibold)) {
+                    // Grid of type options
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 120))], spacing: 10) {
                         ForEach(typeOptions, id: \.self) { option in
                             let isSelected = selectedTypes.contains(option)
                             Button {
+                                // Special handling for "Other"
                                 if option == "Other" {
                                     if selectedTypes.contains("Other") {
                                         selectedTypes.remove("Other")
@@ -127,6 +147,7 @@ struct CreateMedView: View {
                                     } else {
                                         selectedTypes.insert("Other")
                                     }
+                                // Toggle selection
                                 } else {
                                     if isSelected {
                                         selectedTypes.remove(option)
@@ -172,6 +193,7 @@ struct CreateMedView: View {
                     }
                     .padding(.vertical, 4)
                     
+                    // Custom Type
                     if selectedTypes.contains("Other") {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
@@ -194,56 +216,58 @@ struct CreateMedView: View {
                                 .appFont(weight: .semibold)
                             }
                         }
+                        // Display custom types as removable chips
                         if !otherTypes.isEmpty {
-//                            ScrollView(.horizontal, showsIndicators: false) {
-                                StackLayout(spacing: 8) {
-                                    ForEach(otherTypes, id: \.self) { custom in
-                                        HStack(spacing: 4) {
-                                            Text(custom).appFont()
-                                            Spacer()
-                                            Button {
-                                                withAnimation(.easeInOut) {
-                                                    otherTypes.removeAll { $0 == custom }
-                                                }
-                                            } label: {
-                                                Image(systemName: "xmark.circle.fill")
-                                                    .foregroundColor(.red)
+                            StackLayout(spacing: 8) {
+                                ForEach(otherTypes, id: \.self) { custom in
+                                    HStack(spacing: 4) {
+                                        Text(custom).appFont()
+                                        Spacer()
+                                        Button {
+                                            withAnimation(.easeInOut) {
+                                                otherTypes.removeAll { $0 == custom }
                                             }
-                                            .buttonStyle(.plain)
+                                        } label: {
+                                            Image(systemName: "xmark.circle.fill")
+                                                .foregroundColor(.red)
                                         }
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 4)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 10)
-                                                .fill(
-                                                    Color.accentColor.opacity(0.25)
-                                                )
-                                        )
-                                        .foregroundColor(Color.accentColor)
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 8)
-                                                .stroke(
-                                                    Color.accentColor,
-                                                    lineWidth: 1
-                                                )
-                                        )
+                                        .buttonStyle(.plain)
                                     }
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(
+                                                Color.accentColor.opacity(0.25)
+                                            )
+                                    )
+                                    .foregroundColor(Color.accentColor)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .stroke(
+                                                Color.accentColor,
+                                                lineWidth: 1
+                                            )
+                                    )
                                 }
-                                .padding(.vertical, 4)
-//                            }
+                            }
+                            .padding(.vertical, 4)
                         }
                     }
                 }
             }
+            // Navigation + Save Button to add medication
             .navigationTitle("Create Medication")
             .appFont(weight: .semibold)
             .toolbar {
+                // Save Button
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         print("Before Save")
                         let dosageString = "\(dosageAmount) \(dosageUnit)"
                         print("dosageString \(dosageString)")
                         
+                        // Create SwiftData model
                         let newMed = UserMedication(
                             name: name,
                             ingredient: ingredients,
@@ -257,6 +281,7 @@ struct CreateMedView: View {
                         )
                         context.insert(newMed)
                         
+                        // Save to SwiftData
                         do {
                             try context.save()
                             print("Saved: \(newMed.name)")
@@ -265,10 +290,10 @@ struct CreateMedView: View {
                         }
                         dismiss()
                     }
-                    .disabled(name.isEmpty || dosageAmount == 0)
+                    .disabled(name.isEmpty || dosageAmount == 0) // Prevent invalid save
                     .appFont(weight: .bold)
                 }
-                
+                // Cancel Button
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                         .appFont()

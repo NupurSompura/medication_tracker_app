@@ -9,16 +9,20 @@ import Foundation
 import SwiftUI
 import SwiftData
 
+// Displays all active medications sorted by nextDose
+// Uses SwiftData @Query to automatically update when data changes
 struct ActiveMedsListView: View {
-    @Environment(\.modelContext) private var context
-    @EnvironmentObject var fontManager: FontManager
+    @Environment(\.modelContext) private var context // SwiftData
+    @EnvironmentObject var fontManager: FontManager // Font Manager for global fonts
     
+    // Fetch all ActiveMedication objects sorted by nextDose
     @Query(sort: \ActiveMedication.nextDose)
     private var activeMeds: [ActiveMedication]
         
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 24) {
+                // If no active medications, show empty state
                 if activeMeds.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: "checkmark.circle.fill")
@@ -31,6 +35,7 @@ struct ActiveMedsListView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 40)
+                // Otherwise show scrollable list of cards
                 } else {
                     ScrollView {
                         VStack(spacing: 16) {
@@ -49,6 +54,7 @@ struct ActiveMedsListView: View {
             .navigationTitle("Active Medications")
             .padding(.horizontal)
             .appFont(weight: .semibold)
+            // Add new medication button - top corner of View
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     NavigationLink(destination: MedListView()) {
@@ -60,11 +66,12 @@ struct ActiveMedsListView: View {
     }
 }
 
+// A single medication card showing schedule, next dose, and actions.
 struct ActiveMedCard: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject var fontManager: FontManager
     @Environment(\.colorScheme) private var colorScheme
-    @Bindable var activeMed: ActiveMedication
+    @Bindable var activeMed: ActiveMedication // Live SwiftData Binding
     
     // Shift Tracker
     @State private var showShiftAlert: Bool = false
@@ -83,18 +90,20 @@ struct ActiveMedCard: View {
     
     @State private var showEditSchedule: Bool = false
     
+    // Card color based on nextDose timing
     var cardColor: Color {
         guard let next = activeMed.nextDose else { return .blue }
         let now = Date()
         if next < now {
-            return .red
+            return .red // Overdue
         } else if next <= now.addingTimeInterval(3600) {
-            return .yellow
+            return .yellow // Due soon
         } else {
-            return .blue
+            return .blue // Due later than an hour
         }
     }
     
+    // Background adapts to light/dark mode
     private var dynamicCardBackground: Color {
         if colorScheme == .dark {
             return Color(.secondarySystemBackground)
@@ -105,34 +114,11 @@ struct ActiveMedCard: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // Medication name
             Text(activeMed.name)
                 .appFont(weight: .bold)
             
-//            if !activeMed.ingredient.isEmpty {
-//                Text(activeMed.ingredient.joined(separator: ", "))
-//                    .appFont()
-//                    .foregroundColor(.secondary)
-//                    .font(.caption)
-//            }
-            
-//            if !activeMed.type.isEmpty {
-//                HStack {
-//                    ForEach(activeMed.type, id: \.self) { type in
-//                        Text(type)
-//                            .appFont()
-//                            .font(.caption)
-//                            .foregroundColor(Color.blue.opacity(1.15))
-//                            .padding(.horizontal, 8)
-//                            .padding(.vertical, 3)
-//                            .cornerRadius(6)
-//                    }
-//                }
-//            }
-            
-//            Text(activeMed.dosage)
-//                .appFont()
-//                .foregroundColor(.secondary)
-            
+            // Schedule days (e.g., "Sun–Sat")
             if !activeMed.scheduleDays.isEmpty {
                 Text(frequencyLabel(for: activeMed.scheduleDays))
                     .appFont()
@@ -140,6 +126,7 @@ struct ActiveMedCard: View {
                     .font(.caption)
             }
 
+            // Schedule times w/ horizontal scroll
             if !activeMed.scheduleTimes.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -156,6 +143,7 @@ struct ActiveMedCard: View {
                 }
             }
             
+            // Next dose indicator
             if let next = activeMed.nextDose {
                 let now = Date()
                 let calendar = Calendar.current
@@ -184,6 +172,7 @@ struct ActiveMedCard: View {
                 }
             }
 
+            // Undo bar shown after tapping "Take"
             if showUndoBar {
                 VStack(spacing: 6) {
                     // progress bar
@@ -200,6 +189,7 @@ struct ActiveMedCard: View {
                     }
                     .frame(height: 6)
                     
+                    // Undo Button
                     HStack {
                         Text("Recording Dose...")
                             .appFont()
@@ -215,10 +205,11 @@ struct ActiveMedCard: View {
                     }
                 }
                 .padding(.top, 4)
+            // Normal action buttons
             } else {
                     HStack {
                         Button {
-                            takeMedication()
+                            takeMedication() // starts undo buffer
                         } label: {
                             Text("Take")
                                 .appFont(weight: .semibold)
@@ -251,6 +242,7 @@ struct ActiveMedCard: View {
             RoundedRectangle(cornerRadius: 12)
                 .stroke(Color.white.opacity(colorScheme == .dark ? 0.15 : 0), lineWidth: 1)
         )
+        // Edit schedule button
         .overlay(alignment: .topTrailing) {
             Button {
                 showEditSchedule = true
@@ -260,10 +252,12 @@ struct ActiveMedCard: View {
                     .padding(8)
             }
         }
+        // Edit schedule sheet
         .sheet(isPresented: $showEditSchedule) {
             EditScheduleSheet(activeMed: activeMed)
                 .environmentObject(fontManager)
         }
+        // Shift alert Ex. You took this dose later than scheduled
         .alert("Dose Taken \(shiftDescription)", isPresented: $showShiftAlert) {
             Button("Yes, Shift Schedule") {
                 let id = activeMed.id
@@ -288,6 +282,7 @@ struct ActiveMedCard: View {
             Text("You took this dose \(shiftDescription) than scheduled. Would you like to shift all your scheduled times to match?")
                 .appFont()
         }
+        // Delete confirmation for active med
         .alert("Delete Medication", isPresented: $showDeleteAlert) {
             Button("Delete", role: .destructive) {
                 deleteActiveMed()
@@ -298,7 +293,8 @@ struct ActiveMedCard: View {
         }
     }
     
-    // Undo Buffer Idea
+    // Taking Medication Logic
+    // Starts undo buffer and determines if schedule shift should be offered
     private func takeMedication() {
         let id = activeMed.id
         let descriptor = FetchDescriptor<ActiveMedication>(
@@ -316,6 +312,7 @@ struct ActiveMedCard: View {
         let diffTime = Int(now.timeIntervalSince(scheduled) / 60)
         let adjustedDiff = diffTime + leadTime
         
+        // If shifting is allowed and difference exceeds threshold, prepare shift alert
         if live.allowShift && abs(adjustedDiff) > shiftThreshold {
             shiftTime = diffTime
             previousNextDose = live.nextDose
@@ -323,6 +320,7 @@ struct ActiveMedCard: View {
         
         pendingLive = live
         
+        // Start undo animation
         undoProgress = 0.0
         showUndoBar = true
     
@@ -334,6 +332,7 @@ struct ActiveMedCard: View {
         }
     }
     
+    // Finalizes dose after undo window closes
     private func commitTake() {
         undoTimer?.invalidate()
         undoTimer = nil
@@ -350,6 +349,7 @@ struct ActiveMedCard: View {
         }
     }
     
+    // Cancels undo buffer
     private func undoTake() {
             // cancel the timer and reset
             undoTimer?.invalidate()
@@ -362,6 +362,7 @@ struct ActiveMedCard: View {
             print("Take undone")
     }
     
+    // Readable shift description
     private var shiftDescription: String {
         let absMinutes = abs(shiftTime)
         let direction = shiftTime > 0 ? "late" : "early"
@@ -376,11 +377,13 @@ struct ActiveMedCard: View {
         return "\(absMinutes)m \(direction)"
     }
     
+    // Logs the dose and computes the next scheduled dose
     private func logAndAdvance(live: ActiveMedication) {
         let scheduledTime = live.nextDose ?? Date()
         let takenTime = Date()
         let onTime = abs(takenTime.timeIntervalSince(scheduledTime)) <= 3600
         
+        // Create log entry
         let log = MedicationLog (
             medicationName: live.name,
             scheduledTime: scheduledTime,
@@ -389,6 +392,7 @@ struct ActiveMedCard: View {
         )
         context.insert(log)
         
+        // Compute next dose based on schedule or intervalHours if not found
         if !live.scheduleDays.isEmpty && !live.scheduleTimes.isEmpty {
             live.nextDose = computeNextDose(
                 from: live.nextDose ?? Date(),
@@ -400,6 +404,7 @@ struct ActiveMedCard: View {
             live.nextDose = Date().addingTimeInterval(Double(live.intervalHours) * 3600)
         }
         
+        // Save and reschedule notifications
         do {
             try context.save()
             print("Next dose: \(live.nextDose?.formatted(date: .abbreviated, time: .shortened) ?? "nil")")
@@ -409,6 +414,7 @@ struct ActiveMedCard: View {
         }
     }
     
+    // Shifts all scheduleTimes by minutes
     private func shiftSchedule(by minutes: Int) {
         let id = activeMed.id
         let descriptor = FetchDescriptor<ActiveMedication>(
@@ -438,6 +444,7 @@ struct ActiveMedCard: View {
         }
     }
     
+    // Deletes the medication and cancels notifications
     private func deleteActiveMed() {
         let id = activeMed.id
         let descriptor = FetchDescriptor<ActiveMedication>(

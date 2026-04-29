@@ -9,9 +9,13 @@ import SwiftUI
 import SwiftData
 import Charts
 
+// Weekly adherence chart showing taken vs. missed doses (Sun–Sat)
+// Pulls MedicationLog entries from SwiftData and aggregates them by day
 struct StreakChartView: View {
+    // All dose logs for the user
     @Query private var logs: [MedicationLog]
     
+    // Computes the Sunday of the current week
     var currentWeekSunday: Date {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
@@ -30,6 +34,7 @@ struct StreakChartView: View {
                     return DayStreak(date: today, taken: 0, missed: 0, index: dayOffset)
                 }
                 
+                // Logs that match this specific day
                 let dayLogs = logs.filter {
                     calendar.isDate($0.scheduledTime, inSameDayAs: day)
                 }
@@ -41,14 +46,17 @@ struct StreakChartView: View {
             }
         }
         
+        // Total doses taken this week
         var totalTaken: Int {
             weekDays.reduce(0) { $0 + $1.taken }
         }
         
+        // Total scheduled doses this week
         var totalScheduled: Int {
             weekDays.reduce(0) { $0 + $1.taken + $1.missed }
         }
         
+        // Percentage of doses taken on time
         var streakPercent: Int {
             guard totalScheduled > 0 else { return 0 }
             return Int((Double(totalTaken) / Double(totalScheduled)) * 100)
@@ -56,6 +64,7 @@ struct StreakChartView: View {
         
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
+                // Header
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Weekly Streak")
@@ -69,6 +78,7 @@ struct StreakChartView: View {
                 // bar chart
                 Chart {
                     ForEach(weekDays) { day in
+                        // Green bar = taken doses
                         BarMark(
                             x: .value("Day", day.index),
                             y: .value("Taken", day.taken),
@@ -77,6 +87,7 @@ struct StreakChartView: View {
                         .foregroundStyle(Color.green)
                         .cornerRadius(4)
                         
+                        // Red bar = missed doses
                         BarMark(
                             x: .value("Day", day.index),
                             y: .value("Missed", day.missed),
@@ -87,6 +98,7 @@ struct StreakChartView: View {
                     }
                 }
                 .chartYAxis(.hidden)
+                // Center bars
                 .chartXScale(domain: -0.5...6.5)
                 .chartXAxis {
                     AxisMarks (preset: .aligned, values: weekDays.map { $0.index}) { value in
@@ -94,7 +106,6 @@ struct StreakChartView: View {
                             if let index = value.as(Int.self) {
                                 let day = weekDays.first { $0.index == index }
                                 Text(day?.dayLabel ?? "")
-//                                    .font()
                                     .font(.caption)
                             }
                         }
@@ -110,7 +121,6 @@ struct StreakChartView: View {
                             .fill(Color.green)
                             .frame(width: 12, height: 12)
                         Text("On Time")
-//                            .font()
                             .foregroundColor(.secondary)
                             .font(.caption)
                     }
@@ -119,7 +129,6 @@ struct StreakChartView: View {
                             .fill(Color.red)
                             .frame(width: 12, height: 12)
                         Text("Late")
-//                            .font()
                             .foregroundColor(.secondary)
                             .font(.caption)
                     }
@@ -129,21 +138,17 @@ struct StreakChartView: View {
             .background(Color(.systemGray6))
             .cornerRadius(12)
         }
-        
-//        var streakColor: Color {
-//            if streakPercent >= 80 { return .green }
-//            if streakPercent >= 50 { return .yellow }
-//            return .red
-//        }
     }
-
+    
+    // Represents one day’s adherence summary for the chart
     struct DayStreak: Identifiable {
         let id = UUID()
         let date: Date
         let taken: Int
         let missed: Int
-        let index: Int
+        let index: Int // 0 = Sun, 6 = Sat
         
+        // Short weekday label (Sun, Mon, Tue, etc.)
         var dayLabel: String {
             let formatter = DateFormatter()
             formatter.dateFormat = "EEE"

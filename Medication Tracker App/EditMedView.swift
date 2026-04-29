@@ -8,6 +8,8 @@
 import SwiftUI
 import SwiftData
 
+// Screen for editing an existing UserMedication. All fields are pre‑populated
+// from the medication being edited, and changes are saved back into SwiftData
 struct EditMedView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -29,11 +31,14 @@ struct EditMedView: View {
     @State private var otherTypes: [String]
     @State private var otherTypeInput: String = ""
     
+    // checks if daily limits applies
     @State private var hasLimit: Bool
     
+    // Dose unit + tpye options
     let unitOptions: [String] = ["mg", "mL", "g", "pill(s)", "drop(s)", "unit(s)"]
     let typeOptions = ["Pain", "Fever", "Cold", "Flu", "Allergy", "Sleep", "Digestive", "Vitamin", "Other"]
     
+    // Initializer - extracts values from the existing medication and populates @State fields.
     init(medication: UserMedication) {
         self.medication = medication
         
@@ -57,10 +62,12 @@ struct EditMedView: View {
         let known = existingTypes.intersection(knownTypes)
         let custom = existingTypes.subtracting(knownTypes)
         
+        // If custom types exist, include "Other" as selected
         _selectedTypes = State(initialValue: custom.isEmpty ? known : known.union(["Other"]))
         _otherTypes = State(initialValue: Array(custom))
     }
     
+    // Computed variables
     var finalTypes: [String] {
         var types = Array(selectedTypes).filter { $0 != "Other" }
         types.append(contentsOf: otherTypes)
@@ -83,10 +90,12 @@ struct EditMedView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Medication Detail Section
                 Section(header: Text("Medication Details").appFont(weight: .semibold)) {
                     TextField("Name", text: $name)
                         .appFont()
                     
+                    // Dosage amount + unit picker
                     HStack {
                         TextField("Amount", text: $dosageAmountText)
                             .keyboardType(.numberPad)
@@ -100,26 +109,18 @@ struct EditMedView: View {
                         .pickerStyle(.menu)
                     }
                     
+                    // Intervals between doses
                     Stepper("Every \(intervalHours) hours",
                             value: $intervalHours,
                             in: 1...24)
                         .appFont()
                     
+                    // Optional Description
                     TextField("Description (optional)", text: $description)
                         .appFont()
                 }
                 
-//                if dosageAmount > 0 {
-//                    Section(
-//                        header: Text("Daily Limit").appFont(weight: .semibold),
-//                        footer: Text("This daily limit will restrict the number of doses you can take in a day.")
-//                            .appFont()
-//                    ) {
-//                        Toggle("Daily Limit", isOn: $hasLimit)
-//                            .appFont()
-//                    }
-//                }
-                
+                // Active Ingredients Section
                 Section(header: Text("Active Ingredients").appFont(weight: .semibold)) {
                     HStack {
                         TextField("Add ingredient (e.g. Ibuprofen)", text: $ingredientInput)
@@ -139,6 +140,7 @@ struct EditMedView: View {
                         .appFont(weight: .semibold)
                     }
                     
+                    // List of added ingredients
                     ForEach(ingredients, id: \.self) { ingredient in
                         HStack {
                             Text(ingredient).appFont()
@@ -154,11 +156,14 @@ struct EditMedView: View {
                     }
                 }
                 
+                // Types - categorizing
                 Section(header: Text("Type").appFont(weight: .semibold)) {
+                    // Grid of type options
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 120))], spacing: 10) {
                         ForEach(typeOptions, id: \.self) { option in
                             let isSelected = selectedTypes.contains(option)
                             Button {
+                                // Toggle custom type mode
                                 if option == "Other" {
                                     if selectedTypes.contains("Other") {
                                         selectedTypes.remove("Other")
@@ -168,6 +173,7 @@ struct EditMedView: View {
                                         selectedTypes.insert("Other")
                                     }
                                 } else {
+                                    // Toggle built-in type
                                     if isSelected {
                                         selectedTypes.remove(option)
                                     } else {
@@ -211,6 +217,7 @@ struct EditMedView: View {
                     }
                     .padding(.vertical, 4)
                     
+                    // Custom types selected
                     if selectedTypes.contains("Other") {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
@@ -234,52 +241,52 @@ struct EditMedView: View {
                                 .buttonStyle(.plain)
                             }
                         }
+                        // Display custom types as removable chips
                         if !otherTypes.isEmpty {
-//                            ScrollView(.horizontal, showsIndicators: false) {
-                                StackLayout(spacing: 8) {
-                                    ForEach(otherTypes, id: \.self) { custom in
-                                        HStack(spacing: 4) {
-                                            Text(custom).appFont()
-                                            Spacer()
-                                            Button {
-                                                withAnimation(.easeInOut) {
-                                                    otherTypes.removeAll { $0 == custom }
-                                                }
-                                            } label: {
-                                                Image(systemName: "xmark.circle.fill")
-                                                    .foregroundColor(.red)
+                            StackLayout(spacing: 8) {
+                                ForEach(otherTypes, id: \.self) { custom in
+                                    HStack(spacing: 4) {
+                                        Text(custom).appFont()
+                                        Spacer()
+                                        Button {
+                                            withAnimation(.easeInOut) {
+                                                otherTypes.removeAll { $0 == custom }
                                             }
-                                            .buttonStyle(.plain)
+                                        } label: {
+                                            Image(systemName: "xmark.circle.fill")
+                                                .foregroundColor(.red)
                                         }
-                                        .padding(.horizontal, 10)
-                                        .padding(.vertical, 6)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 10)
-                                                .fill(
-                                                    Color.accentColor.opacity(0.25)
-                                                )
-                                        )
-                                        .foregroundColor(Color.accentColor)
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 8)
-                                                .stroke(
-                                                    Color.accentColor,
-                                                    lineWidth: 1
-                                                )
-                                        )
-                                        .transition(.scale.combined(with: .opacity))
+                                        .buttonStyle(.plain)
                                     }
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(
+                                                Color.accentColor.opacity(0.25)
+                                            )
+                                    )
+                                    .foregroundColor(Color.accentColor)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .stroke(
+                                                Color.accentColor,
+                                                lineWidth: 1
+                                            )
+                                    )
+                                    .transition(.scale.combined(with: .opacity))
                                 }
-                                .padding(.vertical, 4)
-//                            }
-//                            .frame(maxHeight: 120)
+                            }
+                            .padding(.vertical, 4)
                         }
                     }
                 }
             }
+            // Navigation + Save Button
             .navigationTitle("Edit Medication")
             .appFont(weight: .semibold)
             .toolbar {
+                // Save Changes
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         let dosageString = "\(dosageAmountText) \(dosageUnit)"
@@ -306,7 +313,7 @@ struct EditMedView: View {
                     .disabled(name.isEmpty || dosageAmountText.isEmpty || Int(dosageAmountText) == nil)
                     .appFont(weight: .bold)
                 }
-                
+                // Cancel Changes
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                         .appFont()

@@ -8,19 +8,23 @@
 import SwiftUI
 import SwiftData
 
+// Sheet for editing the schedule of an ActiveMedication
+// Allows changing days, dose times, daily limits, and shift‑schedule behavior
 struct EditScheduleSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
-    @Environment(\.colorScheme) private var colorScheme
-    @Bindable var activeMed: ActiveMedication
+    @Environment(\.dismiss) private var dismiss // Closes the sheet
+    @Environment(\.modelContext) private var context // SwiftData
+    @Environment(\.colorScheme) private var colorScheme // Light/Dark Themes
+    @Bindable var activeMed: ActiveMedication // Live SwiftData Binding
     
-    @State private var selectedDays: Set<Int>
-    @State private var scheduleTimes: [Date]
-    @State private var hasLimit: Bool
-    @State private var allowShift: Bool
+    // Editable schedule state
+    @State private var selectedDays: Set<Int> // Days of week (0–6)
+    @State private var scheduleTimes: [Date] // Times per day
+    @State private var hasLimit: Bool // checks if daily limit applies
+    @State private var allowShift: Bool // check if shifting is allowed
     
     let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     
+    // Pre‑populate state from the existing medication
     init(activeMed: ActiveMedication) {
         self.activeMed = activeMed
         _selectedDays = State(initialValue: Set(activeMed.scheduleDays))
@@ -29,6 +33,7 @@ struct EditScheduleSheet: View {
         _allowShift = State(initialValue: activeMed.allowShift)
     }
     
+    // Warning if times are too close together for the medication's interval
     var intervalWarning: String? {
         guard scheduleTimes.count > 1 else { return nil }
         let sorted = scheduleTimes.sorted()
@@ -42,6 +47,7 @@ struct EditScheduleSheet: View {
         return nil
     }
     
+    // Warning if user schedules more doses than allowed
     var doseLimitWarning: String? {
         guard hasLimit && activeMed.maxDose > 0 else { return nil }
         if scheduleTimes.count > activeMed.maxDose {
@@ -89,6 +95,7 @@ struct EditScheduleSheet: View {
                             ForEach(0..<7) { index in
                                 let isSelected = selectedDays.contains(index)
                                 Button {
+                                    // Prevent removing the last selected day
                                     if isSelected && selectedDays.count > 1 {
                                         selectedDays.remove(index)
                                     } else if !isSelected {
@@ -141,6 +148,7 @@ struct EditScheduleSheet: View {
                 
                 // Dose Times
                 Section(header: Text("Dose Times").appFont(weight: .semibold)) {
+                    // Editable list of times
                     ForEach(scheduleTimes.indices, id: \.self) { index in
                         HStack {
                             Image(systemName: "clock")
@@ -159,6 +167,7 @@ struct EditScheduleSheet: View {
                         }
                     }
                     
+                    // Add new dose time
                     Button {
                         let lastTime = scheduleTimes.last ?? Date()
                         let nextTime = lastTime.addingTimeInterval(Double(activeMed.intervalHours) * 3600)
@@ -175,7 +184,7 @@ struct EditScheduleSheet: View {
                     .disabled(hasLimit && activeMed.maxDose > 0 && scheduleTimes.count >= activeMed.maxDose)
                 }
                 
-                // Warnings
+                // Interval Warnings
                 if let intervalWarn = intervalWarning {
                     Section {
                         HStack(alignment: .top, spacing: 8) {
@@ -187,6 +196,7 @@ struct EditScheduleSheet: View {
                     }
                 }
                 
+                // Dose Limit Warning
                 if let doseWarn = doseLimitWarning {
                     Section {
                         HStack(alignment: .top, spacing: 8) {
@@ -198,9 +208,10 @@ struct EditScheduleSheet: View {
                     }
                 }
                 
-                // Preferences
+                // Preferences Section
                 Section(header: Text("Preferences").appFont(weight: .semibold)) {
                     VStack(alignment: .leading, spacing: 4) {
+                        // Daily Limit Toggle
                         Toggle("Daily Limit", isOn: $hasLimit)
                             .appFont()
                             .tint(.accentColor)
@@ -219,6 +230,7 @@ struct EditScheduleSheet: View {
                         }
                     }
                     
+                    // Allow schedule shifting toggle
                     VStack(alignment: .leading, spacing: 4) {
                         Toggle("Allow Schedule Shifting", isOn: $allowShift)
                             .appFont()
@@ -229,9 +241,11 @@ struct EditScheduleSheet: View {
                     }
                 }
             }
+            // Navigation + Save
             .navigationTitle("Edit Schedule")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // Save Changes
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         saveSchedule()
@@ -239,6 +253,7 @@ struct EditScheduleSheet: View {
                     .appFont(weight: .bold)
                     .disabled(doseLimitWarning != nil || selectedDays.isEmpty)
                 }
+                // Cancel Changes
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
                         dismiss()
@@ -249,12 +264,14 @@ struct EditScheduleSheet: View {
         }
     }
     
+    // Save schedule Logic
     private func saveSchedule() {
         activeMed.scheduleDays = Array(selectedDays)
         activeMed.scheduleTimes = scheduleTimes
         activeMed.hasLimit = hasLimit
         activeMed.allowShift = allowShift
         
+        // Recompute next dose based on updated schedule
         activeMed.nextDose = computeNextDose(
             from: Date(),
             scheduleDays: activeMed.scheduleDays,

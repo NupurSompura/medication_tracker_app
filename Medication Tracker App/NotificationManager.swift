@@ -7,9 +7,11 @@
 
 import UserNotifications
 
+// Centralized manager for all medication reminder notifications
+// Handles scheduling, snoozing, canceling, and applying user preferences
 struct NotificationManager {
-    
     // user settings
+    // values are pulled from UserDefaults so the user can customize behavior.
     private static var remindersEnabled: Bool {
         UserDefaults.standard.bool(forKey: "reminderEnabled")
     }
@@ -25,16 +27,19 @@ struct NotificationManager {
         UserDefaults.standard.bool(forKey: "playOnSilent")
     }
     
+    // Applies lead-time to a given time
     private static func applyLeadTime(to components: DateComponents) -> DateComponents {
         guard leadTimeMinutes > 0 else { return components }
         var adjusted = DateComponents()
         adjusted.weekday = components.weekday
+        // Convert hour/minute → total minutes, subtract lead time, wrap around 24h
         let totalMinutes = (components.hour ?? 0) * 60 + (components.minute ?? 0) - leadTimeMinutes
         adjusted.hour = ((totalMinutes / 60) + 24) % 24
         adjusted.minute = ((totalMinutes % 60) + 60) % 60
         return adjusted
     }
     
+    // Schedules notifications for an ActiveMedication based on: testMode, weekly schedule, and intervalHours
     // schedule a repeating notification
     static func scheduleNotification(for med: ActiveMedication, testMode: Bool = false) {
         cancelNotification(for: med)
@@ -45,7 +50,7 @@ struct NotificationManager {
         }
         
         if testMode {
-            // testmode: fires every intervalHours
+            // testmode: fires every intervalHours (in minutes)
             let content = UNMutableNotificationContent()
             content.title = "Take \(med.name)"
             content.body = "Take your medicine on time!"
@@ -75,7 +80,7 @@ struct NotificationManager {
                     print("Test mode: Notification scheduled for every \(med.intervalHours) minutes")
                 }
             }
-            
+        // Scheduled Days + Times
         } else if !med.scheduleDays.isEmpty && !med.scheduleTimes.isEmpty {
             for (index, time) in med.scheduleTimes.enumerated() {
                 let timeComponents = Calendar.current.dateComponents([.hour, .minute], from: time)
@@ -93,11 +98,13 @@ struct NotificationManager {
                     content.userInfo = ["medID": med.id.uuidString]
                     content.categoryIdentifier = "MEDICATION_REMINDER"
                     
+                    // Build weekday + time components
                     var components = DateComponents()
                     components.weekday = day + 1
                     components.hour = timeComponents.hour
                     components.minute = timeComponents.minute
                     
+                    // Apply lead-time offset
                     let adjustedComponents = applyLeadTime(to: components)
                     
                     let trigger = UNCalendarNotificationTrigger (
@@ -160,6 +167,7 @@ struct NotificationManager {
         }
     }
     
+    // Notification Categories
     static func registerNotificationCategories() {
         let snoozeAction = UNNotificationAction(
             identifier: "SNOOZE", title: "Snooze", options: []
@@ -171,6 +179,7 @@ struct NotificationManager {
         UNUserNotificationCenter.current().setNotificationCategories([medicationCategory])
     }
     
+    // Snooze Button Logic
     static func scheduleSnoozeNotification(for medID: String, medName: String) {
         let snoozeDuration = UserDefaults.standard.integer(forKey: "snoozeDuration")
         let delay = snoozeDuration > 0 ? snoozeDuration: 5
@@ -193,6 +202,7 @@ struct NotificationManager {
         
         let identifer = "\(medID)-snooze"
         
+        // Remove any existing snooze for this med
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifer])
         
         let request = UNNotificationRequest(

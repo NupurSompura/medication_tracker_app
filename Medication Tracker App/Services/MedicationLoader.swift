@@ -7,6 +7,7 @@
 
 import Foundation
 
+// Loads and decodes the static medication list from medicineList.json
 func loadMedications() -> [StaticMedication] {
     guard let url = Bundle.main.url(
         forResource: "medicineList", withExtension: "json")
@@ -17,6 +18,7 @@ func loadMedications() -> [StaticMedication] {
         
     do {
         let data = try Data(contentsOf: url)
+        // Decode the JSON into an array of StaticMedication structs
         let decoded = try JSONDecoder().decode([StaticMedication].self, from: data)
         return decoded
     } catch {

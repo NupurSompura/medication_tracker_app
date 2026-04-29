@@ -7,15 +7,20 @@
 
 import SwiftUI
 
+// Sheet for scheduling a medication when adding it to Active Meds
+// Lets the user choose days, dose times, start date, and preferences
 struct ScheduleSheet: View {
-    let medName: String
-    let intervalHours: Int
-    let maxDose: Int
+    let medName: String // Medication name being scheduled
+    let intervalHours: Int // // Minimum hours between doses
+    let maxDose: Int // Max doses per day (if any)
     
-    @Binding var ScheduleDate: Date
+    @Binding var ScheduleDate: Date // First‑dose date selected by user
+    
+    // Callback closures for parent view
     let onConfirm: ([Int], [Date], Bool, Bool) -> Void
     let onCancel: () -> Void
     
+    // Default: every day, one time
     @State private var selectedDays: Set<Int> = [0, 1, 2, 3, 4, 5, 6]
     @State private var scheduleTimes: [Date] = [Date()]
     
@@ -26,6 +31,7 @@ struct ScheduleSheet: View {
     
     let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     
+    // Warning if times violate intervalHours
     var intervalWarning: String? {
         guard scheduleTimes.count > 1 else { return nil }
         let sorted = scheduleTimes.sorted()
@@ -39,6 +45,7 @@ struct ScheduleSheet: View {
         return nil
     }
     
+    // Warning if user exceeds daily dose limit
     var doseLimitWarning: String? {
         guard hasLimit && maxDose > 0 else { return nil }
         if scheduleTimes.count > maxDose {
@@ -47,6 +54,7 @@ struct ScheduleSheet: View {
         return nil
     }
     
+    // Computes width needed for day chips
     private func widestDayWidth(font: UIFont = .systemFont(ofSize: 13)) -> CGFloat {
         let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
         let widths = days.map { ($0 as NSString).size(withAttributes: [.font: font]).width }
@@ -140,6 +148,7 @@ struct ScheduleSheet: View {
                 
                 // Dose Times
                 Section(header: Text("Dose Times").appFont(weight: .semibold)) {
+                    // Editable list of times
                     ForEach(scheduleTimes.indices, id: \.self) { index in
                         HStack {
                             Image(systemName: "clock").foregroundColor(.accentColor)
@@ -152,6 +161,7 @@ struct ScheduleSheet: View {
                         }
                     }
                     
+                    // Add another dose time
                     Button {
                         let lastTime = scheduleTimes.last ?? Date()
                         let nextTime = lastTime.addingTimeInterval(Double(intervalHours) * 3600)
@@ -200,8 +210,11 @@ struct ScheduleSheet: View {
                     )
                     .appFont()
                 }
+                
+                // Preferences
                 Section(header: Text("Preferences").appFont(weight: .semibold),) {
                     VStack(alignment: .leading, spacing: 4) {
+                        // Daily Limit Toggle
                         Toggle("Daily Limit", isOn: $hasLimit)
                             .appFont()
                             .tint(.accentColor)
@@ -220,6 +233,7 @@ struct ScheduleSheet: View {
                         }
                     }
                     
+                    // Allow schedule shifting toggle
                     VStack(alignment: .leading, spacing: 4) {
                         Toggle("Allow Schedule Shifting", isOn: $allowShift)
                             .appFont()
@@ -233,8 +247,10 @@ struct ScheduleSheet: View {
             .navigationTitle("Schedule")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // Confirm scheduling
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
+                        // Align first dose date with first selected time
                         if let firstTime = scheduleTimes.sorted().first {
                             let calender = Calendar.current
                             let timeComponents = calender.dateComponents([.hour, .minute], from: firstTime)
@@ -249,6 +265,7 @@ struct ScheduleSheet: View {
                     .appFont(weight: .bold)
                     .disabled(doseLimitWarning != nil || selectedDays.isEmpty)
                 }
+                // Cancel Scheduling
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
                         onCancel()

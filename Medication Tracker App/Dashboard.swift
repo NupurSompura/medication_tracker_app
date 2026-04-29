@@ -9,16 +9,20 @@ import SwiftUI
 import SwiftData
 import Combine
 
+// Main overview screen showing streaks, overdue meds, and meds due soon
 struct Dashboard: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject var fontManager: FontManager
     
+    // Live SwiftData query sorted by nextDose
     @Query(sort: \ActiveMedication.nextDose)
     private var activeMeds: [ActiveMedication]
     
+    // Timer updates every 60 seconds to refresh due/overdue state
     let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
     
     // for overdue meds
+    // Filters meds whose nextDose is in the past
     var overdue: [ActiveMedication] {
         let now = Date()
         return activeMeds.filter { med in
@@ -46,10 +50,11 @@ struct Dashboard: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing:24) {
+                        // Streak chart at top of dashboard
                         StreakChartView()
                             .padding(.top, 4)
                         
-                        // added schedule summary per medication
+                        // Summary count of active medications
                         if !activeMeds.isEmpty {
                             Text("\(activeMeds.count) Medication\(activeMeds.count == 1 ? "" : "s") Active")
                                 .appFont(weight: .bold)
@@ -78,7 +83,6 @@ struct Dashboard: View {
                                     .font(.largeTitle)
                                 Text("You're all caught up!")
                                     .appFont(weight: .semibold)
-    //                                .foregroundColor(.secondary)
                                 Text("No medications due in the next hour.")
                                     .appFont()
                                     .foregroundColor(.secondary)
@@ -145,9 +149,11 @@ struct Dashboard: View {
                 .navigationTitle("Dashboard")
                 .padding(.horizontal)
                 .appFont(weight: .semibold)
+                // Refresh every minute
                 .onReceive(timer) { _ in
                     _ = activeMeds.count
                 }
+                // Scroll to medication when tapped from notification
                 .onReceive(NotificationCenter.default.publisher(for: .TapMedicationNotification)) { notification in
                     if let medID = notification.userInfo?["medID"] as? String {
                         withAnimation {
@@ -161,6 +167,7 @@ struct Dashboard: View {
 }
 
 // structure for card of each active medications to show on the dashboard
+// Compact card showing medication name, dosage, next dose, and actions.
 struct DashboardCard: View {
     @Environment(\.modelContext) private var context
     @Environment(\.colorScheme) private var colorScheme
@@ -183,6 +190,7 @@ struct DashboardCard: View {
     
     let color: Color
     
+    // Background adapts to light/dark themes
     private var dynamicCardBackground: Color {
         if colorScheme == .dark {
             return Color(.secondarySystemBackground)
@@ -193,13 +201,16 @@ struct DashboardCard: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // Medication Name
             Text(activeMed.name)
                 .appFont(weight: .bold)
             
+            // Dosage Text
             Text(activeMed.dosage)
                 .appFont()
                 .foregroundColor(.secondary)
             
+            // Next dose indicator
             if let next = activeMed.nextDose {
                 let now = Date()
                 let calendar = Calendar.current
@@ -223,6 +234,7 @@ struct DashboardCard: View {
                 }
             }
             
+            // Undo bar after tapping "Take"
             if showUndoBar {
                 VStack(spacing: 6) {
                     // progress bar
@@ -254,6 +266,7 @@ struct DashboardCard: View {
                     }
                 }
                 .padding(.top, 4)
+            // Default action buttons
             } else {
                 HStack {
                     Button{
@@ -295,6 +308,7 @@ struct DashboardCard: View {
                     lineWidth: 1
                 )
         )
+        // Shift Alert
         .alert("Dose Taken \(shiftDescription)", isPresented: $showShiftAlert) {
             Button("Yes, Shift Schedule") {
                 let id = activeMed.id
@@ -319,6 +333,7 @@ struct DashboardCard: View {
             Text("You took this dose \(shiftDescription) than scheduled. Would you like to shift all your scheduled times to match?")
                 .appFont()
         }
+        // Delete confirmation
         .alert("Delete Medication", isPresented: $showDeleteAlert) {
             Button("Delete", role: .destructive) {
                 deleteActiveMed()
@@ -329,7 +344,8 @@ struct DashboardCard: View {
         }
     }
     
-    // Undo Buffer Idea
+    // Dose taking Logic
+    // Starts undo buffer and determines if schedule shift should be offered
     private func takeMedication() {
         let id = activeMed.id
         let descriptor = FetchDescriptor<ActiveMedication>(
@@ -347,6 +363,7 @@ struct DashboardCard: View {
         let diffTime = Int(now.timeIntervalSince(scheduled) / 60)
         let adjustedDiff = diffTime + leadTime
         
+        // If shifting is allowed and difference exceeds threshold, prepare shift alert
         if live.allowShift && abs(adjustedDiff) > shiftThreshold {
             shiftTime = diffTime
             previousNextDose = live.nextDose
@@ -354,6 +371,7 @@ struct DashboardCard: View {
         
         pendingLive = live
         
+        // Start undo animation
         undoProgress = 0.0
         showUndoBar = true
     
@@ -365,6 +383,7 @@ struct DashboardCard: View {
         }
     }
     
+    // Commits dose after undo window closes
     private func commitTake() {
         undoTimer?.invalidate()
         undoTimer = nil
@@ -381,6 +400,7 @@ struct DashboardCard: View {
         }
     }
     
+    // Cancels undo buffer
     private func undoTake() {
         // cancel the timer and reset
         undoTimer?.invalidate()
@@ -393,6 +413,7 @@ struct DashboardCard: View {
         print("Take undone")
     }
     
+    // Creates readable shift description using hours + minutes
     private var shiftDescription: String {
         let absMinutes = abs(shiftTime)
         let direction = shiftTime > 0 ? "late" : "early"
@@ -407,11 +428,13 @@ struct DashboardCard: View {
         return "\(absMinutes)m \(direction)"
     }
     
+    // Logs the dose and computes the next scheduled dose
     private func logAndAdvance(live: ActiveMedication) {
         let scheduledTime = live.nextDose ?? Date()
         let takenTime = Date()
         let onTime = abs(takenTime.timeIntervalSince(scheduledTime)) <= 3600
         
+        // Create log entry
         let log = MedicationLog (
             medicationName: live.name,
             scheduledTime: scheduledTime,
@@ -420,6 +443,7 @@ struct DashboardCard: View {
         )
         context.insert(log)
         
+        // Compute next dose based on schedule or intervalHours
         if !live.scheduleDays.isEmpty && !live.scheduleTimes.isEmpty {
             live.nextDose = computeNextDose(
                 from: live.nextDose ?? Date(),
@@ -431,6 +455,7 @@ struct DashboardCard: View {
             live.nextDose = Date().addingTimeInterval(Double(live.intervalHours) * 3600)
         }
         
+        // Save and reschedule notifications
         do {
             try context.save()
             print("Next dose: \(live.nextDose?.formatted(date: .abbreviated, time: .shortened) ?? "nil")")
@@ -440,6 +465,7 @@ struct DashboardCard: View {
         }
     }
     
+    // Shifts all scheduleTimes by minutes
     private func shiftSchedule(by minutes: Int) {
         let id = activeMed.id
         let descriptor = FetchDescriptor<ActiveMedication>(
@@ -469,6 +495,7 @@ struct DashboardCard: View {
         }
     }
     
+    // Deletes active medication and cancels notifications
     private func deleteActiveMed() {
         let id = activeMed.id
         let descriptor = FetchDescriptor<ActiveMedication>(
@@ -484,6 +511,49 @@ struct DashboardCard: View {
 #Preview("PopulatedView") {
     let config = ModelConfiguration(isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: ActiveMedication.self, MedicationLog.self, configurations: config)
+    
+    let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let weekday = calendar.component(.weekday, from: today)
+        let daysToSunday = weekday - 1
+        let sunday = calendar.date(byAdding: .day, value: -daysToSunday, to: today)!
+    
+    let sampleLogs: [(dayOffset: Int, medName: String, dosage: String, taken: Int, missed: Int)] = [
+            (0, "Tylenol", "500–1000 mg", 2, 0),   // Sunday — perfect
+            (1, "Advil",   "200–400 mg",  1, 1),   // Monday — one missed
+            (2, "Tylenol", "500–1000 mg", 2, 0),   // Tuesday — perfect
+            (3, "Claritin","10 mg",       0, 1),   // Wednesday — missed
+            (4, "Tylenol", "500–1000 mg", 1, 1),   // Thursday — one missed
+            (5, "Advil",   "200–400 mg",  1, 0),   // Friday — perfect
+            (6, "Tylenol", "500–1000 mg", 2, 0),   // Saturday — perfect
+        ]
+        
+        for entry in sampleLogs {
+            guard let day = calendar.date(byAdding: .day, value: entry.dayOffset, to: sunday) else { continue }
+            let scheduledTime = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
+            
+            // on time logs
+            for _ in 0..<entry.taken {
+                let log = MedicationLog(
+                    medicationName: entry.medName,
+                    scheduledTime: scheduledTime,
+                    takenTime: scheduledTime.addingTimeInterval(300),
+                    wasTakenOnTime: true
+                )
+                container.mainContext.insert(log)
+            }
+            
+            // missed/late logs
+            for _ in 0..<entry.missed {
+                let log = MedicationLog(
+                    medicationName: entry.medName,
+                    scheduledTime: scheduledTime,
+                    takenTime: scheduledTime.addingTimeInterval(7200),
+                    wasTakenOnTime: false
+                )
+                container.mainContext.insert(log)
+            }
+        }
         
         let overdue = ActiveMedication(
             name: "Tylenol",

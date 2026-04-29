@@ -8,17 +8,20 @@
 import Foundation
 import SwiftData
 
+// A Structure representing medications loaded from a json Dataset
+// not stored in SwiftData, used as a static reference
 struct StaticMedication: Codable, Identifiable {
     var id = UUID()
     var name: String
-    var ingredient: [String] = []
-    var type: [String] = []
-    var dosage: String
-    var intervalHours: Int
-    var maxDose: Int
-    var maxUnit: Int
+    var ingredient: [String] = [] // active ingredients
+    var type: [String] = [] // helps to categorize the medication
+    var dosage: String // single dose information
+    var intervalHours: Int // minimum hours between doses
+    var maxDose: Int // number of doses within 24 hours
+    var maxUnit: Int // total units within 24 hours
     var med_description: String
     
+    // matches keys from json
     enum CodingKeys: String, CodingKey {
         case name
         case ingredient
@@ -31,6 +34,8 @@ struct StaticMedication: Codable, Identifiable {
     }
 }
 
+// A SwiftData model representing a medication the user has created
+// persists in the local SwiftData
 @Model
 class UserMedication {
     @Attribute(.unique) var id: UUID
@@ -42,8 +47,9 @@ class UserMedication {
     var maxDose: Int
     var maxUnit: Int
     var med_description: String
-    var nextDose: Date?
+    var nextDose: Date? // date for next dose
     
+    // Custom initializer for creating new user medications
     init(
         id: UUID = UUID(),
         name: String,
@@ -69,6 +75,8 @@ class UserMedication {
     }
 }
 
+// A SwiftData model representing medications currently being taken
+// including scheduling information and dose rules
 @Model
 class ActiveMedication {
     @Attribute(.unique) var id: UUID
@@ -80,12 +88,12 @@ class ActiveMedication {
     var maxDose: Int
     var maxUnit: Int
     var med_description: String
-    var scheduleDays: [Int] = []
-    var scheduleTimes: [Date] = []
-    var frequency: String = "custom"
-    var hasLimit: Bool = false
-    var allowShift : Bool = false
-    var nextDose: Date?
+    var scheduleDays: [Int] = [] // represents days of the week (0-6)
+    var scheduleTimes: [Date] = [] // represents specific times
+    var frequency: String = "custom" // represents schedule frequency Ex. Weekly, Daily
+    var hasLimit: Bool = false // check for maxDose, maxUnit rules
+    var allowShift : Bool = false // check for if schedule can be shifted
+    var nextDose: Date? // next scheduled dose
     
     init(
         id: UUID = UUID(),
@@ -123,13 +131,15 @@ class ActiveMedication {
     }
 }
 
+// A SwiftData model representing a log entry for a taken dose
+// Used for streaks, adherence tracking, and history
 @Model
 class MedicationLog {
     @Attribute(.unique) var id: UUID
     var medicationName: String
-    var scheduledTime: Date
-    var takenTime: Date
-    var wasTakenOnTime: Bool
+    var scheduledTime: Date // scheduled time when medication should be taken
+    var takenTime: Date // time user took medication
+    var wasTakenOnTime: Bool // checks if dose was taken on time
     
     init(
         id: UUID = UUID(),

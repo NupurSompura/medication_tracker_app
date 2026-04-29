@@ -7,13 +7,19 @@
 
 import SwiftUI
 
+// A unified detail screen that can display information for:
+    // UserMedication (saved by user), StaticMedication (JSON Dataset), and ActiveMedication (scheduled + tracked)
+// It normalizes all three into shared computed properties so the UI stays consistent
 struct MedDetailView: View {
-    @EnvironmentObject var fontManager: FontManager
-    @Environment(\.colorScheme) private var colorScheme
+    @EnvironmentObject var fontManager: FontManager // font manager
+    @Environment(\.colorScheme) private var colorScheme // Light/Dark Themes
+    
+    // Only one of these will be non‑nil depending on how the view was opened
     var userMedication: UserMedication?
     var staticMedication: StaticMedication?
     var activeMedication: ActiveMedication?
     
+    // These computed properties pull from whichever model is available
     // helps to create uniform view
     private var name: String {
             userMedication?.name ??
@@ -89,6 +95,7 @@ struct MedDetailView: View {
         ScrollView {
             VStack(alignment: .center, spacing: 20) {
                 VStack(alignment: .center, spacing: 8) {
+                    // Title + Type Chips
                     Text(name)
                         .appFont(weight: .bold)
                         .font(.largeTitle)
@@ -112,6 +119,7 @@ struct MedDetailView: View {
                 
                 Divider()
                 
+                // Dosage + Frequency
                 HStack {
                     VStack(alignment: .center, spacing: 4) {
                         Text("Dosage")
@@ -129,7 +137,8 @@ struct MedDetailView: View {
                     }.frame(maxWidth: .infinity)
                     
                 }.padding(.horizontal)
-
+                
+                // Dose + Unit Limits
                 HStack {
                     VStack(alignment: .center, spacing: 4) {
                         if maxDose > 0 {
@@ -153,6 +162,7 @@ struct MedDetailView: View {
                 
                 Divider()
                 
+                // Active Ingredients
                 VStack(alignment: .center, spacing: 4) {
                     Text("Active Ingredients")
                         .appFont(weight: .semibold)
@@ -163,6 +173,7 @@ struct MedDetailView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal)
                 
+                // Description
                 VStack(alignment: .center, spacing: 4) {
                     Text("Description")
                         .appFont(weight: .semibold)
@@ -175,7 +186,7 @@ struct MedDetailView: View {
                 
                 Divider()
                 
-                // Schedule
+                // Schedule - for active meds only
                 if !scheduleDays.isEmpty {
                     VStack(alignment: .center, spacing: 8) {
                         Text("Schedule")
@@ -207,7 +218,7 @@ struct MedDetailView: View {
                     .padding(.horizontal)
                 }
                 
-                // only for active meds
+                // Next Dose Date - only for active meds
                 if let next = nextDose {
                     VStack(alignment: .center, spacing: 4) {
                         Text("Next Dose")
@@ -233,6 +244,7 @@ struct MedDetailView: View {
         }
         .navigationTitle("Medication Details")
         .navigationBarTitleDisplayMode(.inline)
+        // Edit button only for UserMedication
         .toolbar {
             if let med = userMedication {
                 ToolbarItem(placement: .navigationBarTrailing) {

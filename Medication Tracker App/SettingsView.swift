@@ -7,19 +7,26 @@
 
 import SwiftUI
 
+// Settings screen for notification behavior, theme selection, and font size
+// Uses @AppStorage to persist user preferences across launches
 struct SettingsView: View {
     @EnvironmentObject var fontManager: FontManager
     
+    // Notification Settings
     @AppStorage("reminderEnabled") private var remindersEnabled = true
     @AppStorage("reminderSound") private var reminderSound = true
     @AppStorage("snoozeDuration") private var snoozeDuration: Int = 5
     @AppStorage("reminderLeadTime") private var reminderLeadTime: Int = 0
     @AppStorage("shiftThreshold") private var shiftThreshold: Int = 30
+    
+    // Appearence Settings
     @AppStorage("selectedTheme") private var themes = "system"
     @AppStorage("fontSize") private var fontSize: Double = 17.0
     
+    // Temporary slider value before applying
     @State private var tempFontSize: Double = 17.0
     
+    // Initializer - loads saved size or defailts to 17
     init() {
         let saved = UserDefaults.standard.double(forKey: "fontSize")
         _tempFontSize = State(initialValue: saved == 0.0 ? 17.0 : saved)
@@ -28,6 +35,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Notification Section
                 Section(header: Text("Notifications").appFont(weight: .semibold)) {
                     Toggle("Enable Reminders", isOn: $remindersEnabled)
                         .appFont()
@@ -36,6 +44,7 @@ struct SettingsView: View {
                         .appFont()
                         .tint(.accentColor)
                     
+                    // Snooze duration picker
                     HStack {
                         Text("Snooze Duration")
                             .appFont()
@@ -55,6 +64,7 @@ struct SettingsView: View {
                         }
                     }
                     
+                    // Lead-time picker
                     HStack {
                         Text("Remind Me")
                             .appFont()
@@ -76,6 +86,7 @@ struct SettingsView: View {
                         }
                     }
                     
+                    // Shift threshold picker
                     HStack {
                         Text("Shift Schedule After")
                             .appFont()
@@ -98,6 +109,7 @@ struct SettingsView: View {
                     }
                 }
                 
+                // Appearence Section
                 Section(header: Text("Appearance").appFont(weight: .semibold)) {
                     HStack {
                         Text("Theme")
@@ -118,6 +130,7 @@ struct SettingsView: View {
                         }
                     }
                 }
+                // Font Size Section
                 Section(header: Text("Font Size").appFont(weight: .semibold)) {
                     VStack(alignment: .leading, spacing: 10) {
                         Slider(value: $tempFontSize, in: 17...30) {
@@ -138,6 +151,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .appFont(weight: .semibold)
+            // Disable all notifications when reminders are turned off
             .onChange(of: remindersEnabled) { oldChange, newChange in
                 if !newChange {
                     NotificationManager.cancelAll()

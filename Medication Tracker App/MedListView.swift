@@ -8,12 +8,16 @@
 import SwiftUI
 import SwiftData
 
+// Main screen for browsing, searching, adding, and managing medications
+// Combines data sources: StaticMedication, UserMedication, ActiveMedication
 struct MedListView: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject var fontManager: FontManager
     
     // for search bar
     @State private var searchText = ""
+    
+    // Loaded static medications from JSON
     @State private var staticMeds: [StaticMedication] = []
     
     // feedback for button pressing (ex. Add, Delete, Remove)
@@ -58,6 +62,7 @@ struct MedListView: View {
         }
     }
     
+    // checks if medication is already active
     private func isActive (_ name: String) -> Bool {
         activeMeds.contains { $0.name == name }
     }
@@ -78,6 +83,7 @@ struct MedListView: View {
                         // list of user created medications
                         Section() {
                             if userMeds.isEmpty {
+                                // Button to create first medication
                                 Button {
                                     showCreateMedSheet = true
                                 } label: {
@@ -114,14 +120,13 @@ struct MedListView: View {
                             }
                         }
                         } header: {
-                            
                             if !userMeds.isEmpty {
                                 Text("Your Medications")
                                     .appFont(weight: .semibold)
                             }
                         }
                         
-                        // list of hard-coded medications
+                        // list of hard-coded static medications
                         Section("Medications") {
                             ForEach(filteredStaticMeds) { med in
                                 StaticMedRow(
@@ -140,6 +145,7 @@ struct MedListView: View {
                             }
                         }
                     }
+                    // Load static meds only once
                     .onAppear {
                         if staticMeds.isEmpty {
                             staticMeds = loadMedications()
@@ -151,6 +157,7 @@ struct MedListView: View {
                     }
                 }
                 
+                // Toast Message
                 if isToastVisible {
                     VStack {
                         Spacer()
@@ -178,10 +185,12 @@ struct MedListView: View {
                     }
                 }
             }
+            // Create Medication Sheet
             .sheet(isPresented: $showCreateMedSheet) {
                 CreateMedView()
                     .environmentObject(fontManager)
             }
+            // Remove from Active alert
             .alert("Remove Medication", isPresented: $showRemoveAlert) {
                 Button("Remove", role: .destructive) {
                     if let name = medToRemove {
@@ -197,6 +206,7 @@ struct MedListView: View {
                 let medName = medToRemove ?? "this medication"
                 Text("Are you sure you want to remove \(medName) from your Active Medications? All Scheduled notifications will also be deleted.")
             }
+            // Delete user medication alert
             .alert("Delete Medication", isPresented: $showDeleteAlert) {
                 Button("Delete", role: .destructive) {
                     if let med = userMedToDelete {
@@ -205,12 +215,14 @@ struct MedListView: View {
                         userMedToDelete = nil
                     }
                 }
+                // cancel delete
                 Button("Cancel", role: .cancel) {
                     userMedToDelete = nil
                 }
             } message: {
                 Text("Are you sure you want to delete \(userMedToDelete?.name ?? "this medication")? It will be permanently deleted.")
             }
+            // Schedule sheet for adding to Active Meds
             .sheet(isPresented: $showScheduleSheet) {
                 ScheduleSheet (
                     medName: pendingStaticMed?.name ?? pendingUserMed?.name ?? "Medication",
@@ -225,6 +237,7 @@ struct MedListView: View {
         }
     }
     
+    // Scheduling Logic
     private func confirmSchedule(days: [Int], times: [Date], hasLimit: Bool, allowShift: Bool) {
         if let med = pendingStaticMed {
             addStaticMedToActive(med, scheduleDays: days, scheduleTimes: times, hasLimit: hasLimit, allowShift: allowShift)
@@ -244,6 +257,7 @@ struct MedListView: View {
         showScheduleSheet = false
     }
     
+    // Toast Message
     private func showToastMessage (_ message: String) {
         toastMessage = message
         withAnimation {
@@ -256,6 +270,7 @@ struct MedListView: View {
         }
     }
     
+    // removes/deletes active medication + any future notifications
     private func removeFromActive (name: String) {
         if let med = activeMeds.first(where: { $0.name == name }) {
             NotificationManager.cancelNotification(for: med)
@@ -270,8 +285,10 @@ struct MedListView: View {
         }
     }
     
+    // adds user med to ActiveMedications -> copies not moves
     private func addUserMedToActive(_ med: UserMedication, scheduleDays: [Int], scheduleTimes: [Date], hasLimit: Bool, allowShift: Bool) {
         let nextDose = computeNextDose(from: Date(), scheduleDays: scheduleDays, scheduleTimes: scheduleTimes)
+        // Creates Active Medication
         let active = ActiveMedication(
             name: med.name,
             ingredient: med.ingredient,
@@ -292,8 +309,10 @@ struct MedListView: View {
         NotificationManager.scheduleNotification(for: active) // SWITCH TO FALSE IF NOT TESTING
     }
     
+    // adds static med to ActiveMedications -> copies not moves
     private func addStaticMedToActive(_ med: StaticMedication, scheduleDays: [Int], scheduleTimes: [Date], hasLimit: Bool, allowShift: Bool) {
         let nextDose = computeNextDose(from: Date(), scheduleDays: scheduleDays, scheduleTimes: scheduleTimes)
+        // Creates Active Medication
         let newMed = ActiveMedication(
             name: med.name,
             ingredient: med.ingredient,
@@ -315,6 +334,7 @@ struct MedListView: View {
     }
 }
 
+// Row for user-created medications with Add/Remove button
 struct UserMedRow: View {
     let med: UserMedication
     let isActive: Bool
@@ -349,6 +369,7 @@ struct UserMedRow: View {
     }
 }
 
+// Row for static medications from JSON
 struct StaticMedRow: View {
     let med: StaticMedication
     let isActive: Bool
@@ -397,7 +418,7 @@ struct StaticMedRow: View {
         
         // Insert a sample medication so EditMedView has something to edit
         let sampleMed = UserMedication(
-            name: "Ibuprofen",
+            name: "Melatonin",
             ingredient: ["Ibuprofen"],
             type: ["NSAID"],
             dosage: "200mg",
@@ -408,7 +429,7 @@ struct StaticMedRow: View {
             nextDose: Date()
         )
         let sampleMed1 = UserMedication(
-            name: "Ibuprofen",
+            name: "Vitamin C",
             ingredient: ["Ibuprofen"],
             type: ["NSAID"],
             dosage: "200mg",
@@ -419,7 +440,7 @@ struct StaticMedRow: View {
             nextDose: Date()
         )
         let sampleMed2 = UserMedication(
-            name: "Ibuprofen",
+            name: "Pepto-Bismol",
             ingredient: ["Ibuprofen"],
             type: ["NSAID"],
             dosage: "200mg",

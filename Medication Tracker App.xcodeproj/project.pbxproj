@@ -29,20 +29,42 @@
 		A8404F292F45702200D4057B /* Medication Tracker AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Medication Tracker AppUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A8D63D492FA2569C0010E77B /* Exceptions for "Medication Tracker App" folder in "Medication Tracker App" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"CoreData/Medication Tracker AppTests/Medication_Tracker_AppTests.swift",
+				"CoreData/Medication Tracker AppUITests/Medication_Tracker_AppUITests.swift",
+				"CoreData/Medication Tracker AppUITests/Medication_Tracker_AppUITestsLaunchTests.swift",
+			);
+			target = A8404F0C2F45702100D4057B /* Medication Tracker App */;
+		};
+		A8D63D4A2FA2569C0010E77B /* Exceptions for "Medication Tracker App" folder in "Medication Tracker AppTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"CoreData/Medication Tracker AppTests/Medication_Tracker_AppTests.swift",
+			);
+			target = A8404F1E2F45702200D4057B /* Medication Tracker AppTests */;
+		};
+		A8D63D502FA256A00010E77B /* Exceptions for "Medication Tracker App" folder in "Medication Tracker AppUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"CoreData/Medication Tracker AppUITests/Medication_Tracker_AppUITests.swift",
+				"CoreData/Medication Tracker AppUITests/Medication_Tracker_AppUITestsLaunchTests.swift",
+			);
+			target = A8404F282F45702200D4057B /* Medication Tracker AppUITests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A8404F0F2F45702100D4057B /* Medication Tracker App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A8D63D492FA2569C0010E77B /* Exceptions for "Medication Tracker App" folder in "Medication Tracker App" target */,
+				A8D63D4A2FA2569C0010E77B /* Exceptions for "Medication Tracker App" folder in "Medication Tracker AppTests" target */,
+				A8D63D502FA256A00010E77B /* Exceptions for "Medication Tracker App" folder in "Medication Tracker AppUITests" target */,
+			);
 			path = "Medication Tracker App";
-			sourceTree = "<group>";
-		};
-		A8404F222F45702200D4057B /* Medication Tracker AppTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "Medication Tracker AppTests";
-			sourceTree = "<group>";
-		};
-		A8404F2C2F45702200D4057B /* Medication Tracker AppUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "Medication Tracker AppUITests";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -76,8 +98,6 @@
 			isa = PBXGroup;
 			children = (
 				A8404F0F2F45702100D4057B /* Medication Tracker App */,
-				A8404F222F45702200D4057B /* Medication Tracker AppTests */,
-				A8404F2C2F45702200D4057B /* Medication Tracker AppUITests */,
 				A8404F0E2F45702100D4057B /* Products */,
 			);
 			sourceTree = "<group>";
@@ -130,9 +150,6 @@
 			dependencies = (
 				A8404F212F45702200D4057B /* PBXTargetDependency */,
 			);
-			fileSystemSynchronizedGroups = (
-				A8404F222F45702200D4057B /* Medication Tracker AppTests */,
-			);
 			name = "Medication Tracker AppTests";
 			packageProductDependencies = (
 			);
@@ -152,9 +169,6 @@
 			);
 			dependencies = (
 				A8404F2B2F45702200D4057B /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				A8404F2C2F45702200D4057B /* Medication Tracker AppUITests */,
 			);
 			name = "Medication Tracker AppUITests";
 			packageProductDependencies = (
